@@ -1,1241 +1,191 @@
-
 <!DOCTYPE html>
-<html lang="ht">
-<head>
-<meta charset="UTF-8">
+<html lang="ht" translate="no"><head><meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769E8">
 <title>BIZMANAGER | Jesyon Biznis</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <style>
-:root{
- --blue:#1769E8;
- --dark:#102B59;
- --bg:#F7F9FC;
- --white:#fff;
- --muted:#718096;
- --border:#E5EAF2;
- --green:#159B72;
- --red:#E34F60;
- --shadow:0 8px 25px rgba(20,65,130,.07);
-}
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Inter,Roboto,Arial,sans-serif;
- background:var(--bg);color:#172033;
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
+:root{--blue:#1769E8;--dark:#102B59;--muted:#718096;--border:#E5EAF2}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Roboto,Arial,sans-serif;background:#F7F9FC;color:#172033}
 [hidden]{display:none!important}
+button,input,select{font:inherit}input,select{width:100%;height:46px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+button{cursor:pointer}.btn{background:var(--blue);color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#F8FAFF,#DCEAFF)}
+.auth>div{width:100%;max-width:420px;background:#fff;padding:32px 26px;border-radius:28px;box-shadow:0 20px 60px #1769E82B;text-align:center}
+.logo{width:96px;height:96px;margin:0 auto 18px;display:grid;place-items:center;border-radius:30px;box-shadow:0 10px 30px #1769E82B;color:var(--blue);font-size:52px;font-weight:900}
+form{display:grid;gap:12px}.link{background:none;border:0;color:var(--blue);margin-top:14px;font-size:13px}
+aside{width:230px;background:#fff;border-right:1px solid var(--border);padding:20px 14px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;gap:5px}
+.brand{font-size:23px;font-weight:900;color:var(--blue);padding:8px 8px 25px}.brand span{color:var(--dark)}
+.nav{border:0;background:none;color:#66758A;padding:13px;border-radius:11px;text-align:left;font-weight:600}.nav.on{background:#EAF2FF;color:var(--blue)}
+main{margin-left:230px;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.top h2{margin:0}.top select{max-width:170px}
+.card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 8px 25px #1441820F;overflow-x:auto}
+.card h3{margin:0 0 14px;font-size:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats p{color:var(--muted);font-size:13px;margin:0 0 6px}.stats h2{margin:0;font-size:20px;overflow-wrap:anywhere}
+.chart{display:flex;gap:6px;align-items:flex-end;height:140px}.chart div{flex:1;text-align:center;font-size:11px;color:var(--muted)}.chart i{display:block;background:var(--blue);border-radius:5px 5px 0 0}
+table{width:100%;border-collapse:collapse}td{padding:11px 6px;border-bottom:1px solid var(--border);font-size:13px}
+#message{position:fixed;left:12px;right:12px;bottom:80px;z-index:9;background:var(--dark);color:#fff;padding:14px;border-radius:12px}#message:empty{display:none}
+@media(max-width:650px){aside{width:100%;top:auto;right:0;flex-direction:row;padding:4px;border-top:1px solid var(--border)}.brand{display:none}.nav{flex:1;font-size:10px;padding:10px 0;text-align:center}main{margin:0;padding:16px 12px 90px}.stats{grid-template-columns:1fr 1fr}}
+@media print{aside,.top,.btn{display:none!important}main{margin:0}}
+</style></head><body>
+<section id="auth" class="auth"><div>
+<div class="logo">B</div><h1>BIZMANAGER</h1><p id="sub">Konekte pou kontinye</p>
+<form id="authForm" method="post" onsubmit="return false">
+<input name="email" type="email" placeholder="Adrès imèl" required>
+<input name="password" type="password" placeholder="Modpas (8 karaktè minimòm)" minlength="8" required>
+<button class="btn" id="authButton">Konekte</button></form>
+<button type="button" class="link" id="switch">Ou poko gen kont? Kreye yon kont</button>
+</div></section>
 
-.btn{
- background:var(--blue);color:white;border:0;
- padding:12px 18px;border-radius:10px;font-weight:700;
-}
-.btn-light{background:#EAF2FF;color:var(--blue)}
-.btn-danger{background:#FFF0F1;color:var(--red)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-
-.auth-screen{
- min-height:100vh;display:grid;place-items:center;
- padding:20px;
- background:radial-gradient(circle at 15% 15%,#DCEAFF,transparent 35%),
- linear-gradient(135deg,#F8FAFF,#E8F0FF);
-}
-.auth-card{
- width:100%;max-width:420px;background:rgba(255,255,255,.85);
- padding:35px 28px;border-radius:28px;
- box-shadow:0 20px 60px #1769E82B;text-align:center;
-}
-.auth-logo{
- width:100px;height:100px;margin:0 auto 22px;
- display:grid;place-items:center;background:white;
- border-radius:30px;box-shadow:0 10px 30px #1769E82B;
- color:var(--blue);font-size:55px;font-weight:900;
-}
-.auth-card h1{margin:0;color:var(--dark)}
-.auth-card p{color:var(--muted)}
-.auth-card input{
- width:100%;height:50px;padding:0 15px;
- margin:8px 0;border:1px solid var(--border);
- border-radius:12px;outline:none;
-}
-.auth-card button{width:100%;margin-top:12px}
-.auth-switch{font-size:13px;color:var(--blue);cursor:pointer}
-
-.layout{display:flex;min-height:100vh}
-.sidebar{
- width:250px;background:white;border-right:1px solid var(--border);
- padding:25px 17px;position:fixed;inset:0 auto 0 0;
- z-index:10;display:flex;flex-direction:column;
-}
-.brand{
- font-size:25px;font-weight:900;color:var(--blue);
- padding:8px 12px 35px;
-}
-.brand span{color:var(--dark)}
-.menu-label{
- font-size:11px;font-weight:800;color:#9AA7B9;
- padding:12px;letter-spacing:1.5px;
-}
-.nav{
- width:100%;display:flex;align-items:center;gap:13px;
- border:0;background:transparent;color:#66758A;
- padding:14px;border-radius:11px;text-align:left;
- margin-bottom:5px;font-weight:600;
-}
-.nav:hover,.nav.active{background:#EAF2FF;color:var(--blue)}
-.nav-icon{font-size:19px;width:23px}
-.sidebar-bottom{margin-top:auto}
-
-.main{
- margin-left:250px;width:calc(100% - 250px);
- max-width:1600px;padding:25px 30px;
-}
-.topbar{
- display:flex;justify-content:space-between;
- align-items:center;gap:15px;margin-bottom:30px;
-}
-.topbar h2{margin:0;font-size:24px}
-.top-info{display:flex;align-items:center;gap:12px}
-.business-photo{
- width:43px;height:43px;border-radius:13px;
- object-fit:cover;background:#EAF2FF;
-}
-.page{display:none}
-.page.active{display:block}
-
-.welcome{
- display:flex;justify-content:space-between;
- align-items:center;gap:20px;padding:25px;
- background:linear-gradient(110deg,#EAF3FF,#fff);
- border-radius:18px;margin-bottom:22px;
-}
-.welcome h2{margin:0 0 7px;color:var(--dark)}
-.welcome p{margin:0;color:var(--muted)}
-
-.stats{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:17px;margin-bottom:22px;
-}
-.stat{
- background:white;padding:20px;border:1px solid var(--border);
- border-radius:15px;box-shadow:var(--shadow);
-}
-.stat-icon{
- width:43px;height:43px;border-radius:12px;
- display:grid;place-items:center;background:#EAF2FF;font-size:21px;
-}
-.stat p{color:var(--muted);font-size:13px;margin:15px 0 6px}
-.stat h2{margin:0;font-size:23px;overflow-wrap:anywhere}
-
-.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
-.card{
- background:white;border:1px solid var(--border);
- border-radius:15px;padding:20px;margin-bottom:18px;
- box-shadow:var(--shadow);
-}
-.card-header{
- display:flex;justify-content:space-between;
- align-items:center;gap:12px;margin-bottom:18px;
-}
-.card-header h3{margin:0;font-size:16px}
-.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.field{display:grid;gap:7px}
-.field label{font-size:13px;font-weight:700;color:#52627A}
-.field input,.field select{
- width:100%;height:45px;border:1px solid var(--border);
- border-radius:9px;padding:0 12px;outline:none;background:white;
-}
-.field input:focus,.field select:focus{border-color:var(--blue)}
-.full{grid-column:1/-1}
-table{width:100%;border-collapse:collapse}
-th,td{
- text-align:left;padding:13px 10px;
- border-bottom:1px solid var(--border);font-size:13px;
-}
-th{color:var(--muted);font-weight:700}
-td{font-weight:600}
-.table-wrap{overflow-x:auto}
-.badge{
- padding:5px 9px;border-radius:20px;
- background:#EAF2FF;color:var(--blue);font-size:11px;
-}
-.green{color:var(--green)}
-.red{color:var(--red)}
-.empty{text-align:center;padding:30px;color:var(--muted)}
-.profile-preview{
- width:90px;height:90px;border-radius:20px;
- object-fit:cover;background:#EAF2FF;
-}
-#message{
- position:fixed;bottom:20px;right:20px;z-index:100;
- background:#102B59;color:white;padding:14px 20px;
- border-radius:12px;display:none;max-width:90%;
-}
-@media(max-width:950px){
- .sidebar{width:210px}
- .main{margin-left:210px;width:calc(100% - 210px)}
- .stats{grid-template-columns:repeat(2,1fr)}
- .grid{grid-template-columns:1fr}
-}
-@media(max-width:650px){
- .sidebar{
-  width:100%;height:68px;top:auto;bottom:0;right:0;
-  left:0;padding:5px;flex-direction:row;
-  justify-content:space-around;border-top:1px solid var(--border);
-  border-right:0;
- }
- .brand,.menu-label,.sidebar-bottom{display:none}
- .nav{
-  width:auto;padding:9px 8px;margin:0;
-  flex-direction:column;gap:3px;font-size:10px;
- }
- .nav-icon{font-size:19px}
- .main{margin:0;width:100%;padding:20px 14px 85px}
- .topbar h2{font-size:19px}
- .stats{gap:10px}
- .stat{padding:13px}
- .stat h2{font-size:18px}
- .welcome{padding:17px}
- .welcome h2{font-size:18px}
- .welcome .btn{padding:10px;font-size:12px}
- .form-grid{grid-template-columns:1fr}
- .full{grid-column:auto}
-}
-@media print{
- .sidebar,.topbar,.btn{display:none!important}
- .main{margin:0;width:100%;padding:0}
- .page{display:none!important}
- #reports{display:block!important}
- .card{box-shadow:none}
-}
-</style>
-</head>
-
-<body>
-
-<!-- CONNEXION -->
-<section id="authScreen" class="auth-screen">
- <div class="auth-card">
-  <div class="auth-logo">B</div>
-  <h1>BIZMANAGER</h1>
-  <p id="authSubtitle">Konekte pou kontinye</p>
-
-  <form id="authForm">
-   <input id="email" type="email" placeholder="Adrès imèl" required>
-   <input id="password" type="password"
-    placeholder="Modpas (8 karaktè minimòm)" minlength="8" required>
-   <button class="btn" id="authButton">Konekte</button>
-  </form>
-
-  <p class="auth-switch" id="switchAuth">
-   Ou poko gen kont? Kreye yon kont
-  </p>
- </div>
-</section>
-
-<!-- APLIKASYON -->
-<div id="application" class="layout" hidden>
-
-<aside class="sidebar">
- <div class="brand">BIZ<span>MANAGER</span></div>
- <div class="menu-label">MENU PRINCIPAL</div>
-
- <button class="nav active" data-page="dashboard">
-  <span class="nav-icon">▦</span> Dashboard
- </button>
- <button class="nav" data-page="products">
-  <span class="nav-icon">▣</span> Pwodui & Stock
- </button>
- <button class="nav" data-page="sales">
-  <span class="nav-icon">↗</span> Lavant
- </button>
- <button class="nav" data-page="expenses">
-  <span class="nav-icon">↘</span> Depans
- </button>
- <button class="nav" data-page="reports">
-  <span class="nav-icon">▤</span> Rapò
- </button>
-
- <div class="menu-label">ADMINISTRATION</div>
- <button class="nav" data-page="settings">
-  <span class="nav-icon">⚙</span> Biznis mwen
- </button>
-
- <div class="sidebar-bottom">
-  <button class="nav" id="logout">
-   <span class="nav-icon">⇥</span> Dekonekte
-  </button>
- </div>
+<div id="app" hidden>
+<aside><div class="brand">BIZ<span>MANAGER</span></div>
+<button class="nav on" data-p="dashboard">▦ Dashboard</button>
+<button class="nav" data-p="products">▣ Stock</button>
+<button class="nav" data-p="sales">↗ Lavant</button>
+<button class="nav" data-p="expenses">↘ Depans</button>
+<button class="nav" data-p="reports">▤ Rapò</button>
+<button class="nav" data-p="settings">⚙ Biznis</button>
 </aside>
+<main>
+<div class="top"><h2 id="title">Dashboard</h2><select id="bizSelect" aria-label="Biznis"></select></div>
 
-<main class="main">
+<section class="page" id="dashboard"><div class="card stats" id="todayStats"></div>
+<div class="card"><h3>Lavant 7 dènye jou yo</h3><div class="chart" id="chart"></div></div></section>
 
-<header class="topbar">
- <div>
-  <h2 id="pageTitle">Dashboard</h2>
-  <small style="color:#718096">Jesyon biznis ou an yon sèl kote</small>
- </div>
- <div class="top-info">
-  <select id="businessSelect"
-   style="padding:10px;border:1px solid #E5EAF2;border-radius:9px;max-width:150px">
-  </select>
-  <img id="headerPhoto" class="business-photo" alt="Biznis">
- </div>
-</header>
+<section class="page" id="products" hidden><div class="card"><h3>Ajoute yon pwodui</h3><form id="productForm">
+<input name="name" placeholder="Non pwodui" required>
+<input name="price" type="number" min="0" step=".01" placeholder="Pri vant" required>
+<input name="cost" type="number" min="0" step=".01" placeholder="Pri acha" required>
+<input name="stock" type="number" min="0" step="1" placeholder="Kantite nan stock" required>
+<button class="btn">Anrejistre pwodui</button></form></div>
+<div class="card"><table id="productList"></table></div></section>
 
-<!-- DASHBOARD -->
-<section id="dashboard" class="page active">
+<section class="page" id="sales" hidden><div class="card"><h3>Nouvo vant</h3><form id="saleForm">
+<select name="product" id="saleProduct" required></select>
+<input name="qty" type="number" min="1" step="1" value="1" required>
+<button class="btn">Konfime vant la</button></form></div>
+<div class="card"><table id="salesList"></table></div></section>
 
- <div class="welcome">
-  <div>
-   <h2>Byenvini nan BIZMANAGER 👋</h2>
-   <p>Men yon rezime aktivite biznis ou.</p>
-  </div>
-  <button class="btn" onclick="navigate('sales')">+ Nouvo vant</button>
- </div>
+<section class="page" id="expenses" hidden><div class="card"><h3>Nouvo depans</h3><form id="expenseForm">
+<input name="description" placeholder="Deskripsyon" required>
+<input name="amount" type="number" min=".01" step=".01" placeholder="Montan" required>
+<button class="btn">Anrejistre depans</button></form></div>
+<div class="card"><table id="expenseList"></table></div></section>
 
- <div class="stats">
-  <div class="stat">
-   <div class="stat-icon">💰</div>
-   <p>Vant jodi a</p>
-   <h2 id="todaySales">0</h2>
-  </div>
-  <div class="stat">
-   <div class="stat-icon">📦</div>
-   <p>Total pwodui</p>
-   <h2 id="productCount">0</h2>
-  </div>
-  <div class="stat">
-   <div class="stat-icon">💳</div>
-   <p>Depans jodi a</p>
-   <h2 id="todayExpenses">0</h2>
-  </div>
-  <div class="stat">
-   <div class="stat-icon">📈</div>
-   <p>Benefis brit jodi a</p>
-   <h2 id="todayProfit">0</h2>
-  </div>
- </div>
+<section class="page" id="reports" hidden><div class="card"><h3>Rapò chak jou</h3><input type="date" id="reportDate"></div>
+<div class="card stats" id="reportStats"></div><button class="btn" onclick="print()">Enprime rapò</button></section>
 
- <div class="grid">
-  <div class="card">
-   <div class="card-header">
-    <h3>Aktivite lavant yo</h3>
-    <span class="badge">7 dènye jou yo</span>
-   </div>
-   <canvas id="salesChart" height="120"></canvas>
-  </div>
-
-  <div class="card">
-   <div class="card-header"><h3>Rezime biznis</h3></div>
-   <p style="color:#718096;font-size:13px">Revni jodi a</p>
-   <h2 id="summaryRevenue">0</h2>
-   <hr style="border:0;border-top:1px solid #E5EAF2">
-   <p style="color:#718096;font-size:13px">Depans jodi a</p>
-   <h2 id="summaryExpenses">0</h2>
-   <hr style="border:0;border-top:1px solid #E5EAF2">
-   <p style="color:#718096;font-size:13px">Benefis brit</p>
-   <h2 id="summaryProfit" class="green">0</h2>
-  </div>
- </div>
-
- <div class="card">
-  <div class="card-header">
-   <h3>Dènye lavant yo</h3>
-   <button class="btn btn-light" onclick="navigate('reports')">Rapò yo</button>
-  </div>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th>Pwodui</th><th>Kantite</th><th>Total</th><th>Dat</th></tr></thead>
-    <tbody id="recentSales"></tbody>
-   </table>
-  </div>
- </div>
-</section>
-
-<!-- PWODUI -->
-<section id="products" class="page">
- <div class="card">
-  <div class="card-header"><h3>Ajoute yon pwodui</h3></div>
-  <form id="productForm" class="form-grid">
-   <div class="field">
-    <label>Non pwodui</label>
-    <input id="productName" required>
-   </div>
-   <div class="field">
-    <label>Pri vant</label>
-    <input id="productPrice" type="number" min="0" step=".01" required>
-   </div>
-   <div class="field">
-    <label>Kantite nan stock</label>
-    <input id="productStock" type="number" min="0" value="0" required>
-   </div>
-   <div class="field" style="align-self:end">
-    <button class="btn">Anrejistre pwodui</button>
-   </div>
-  </form>
- </div>
-
- <div class="card">
-  <div class="card-header"><h3>Lis pwodui yo</h3></div>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th>Non</th><th>Pri</th><th>Stock</th><th>Aksyon</th></tr></thead>
-    <tbody id="productList"></tbody>
-   </table>
-  </div>
- </div>
-</section>
-
-<!-- LAVANT -->
-<section id="sales" class="page">
- <div class="card">
-  <div class="card-header"><h3>Anrejistre yon nouvo vant</h3></div>
-  <form id="saleForm" class="form-grid">
-   <div class="field full">
-    <label>Chwazi pwodui</label>
-    <select id="saleProduct" required></select>
-   </div>
-   <div class="field">
-    <label>Kantite vann</label>
-    <input id="saleQuantity" type="number" min="1" value="1" required>
-   </div>
-   <div class="field">
-    <label>Total vant</label>
-    <input id="saleTotal" readonly>
-   </div>
-   <div class="field full">
-    <button class="btn">Konfime vant la</button>
-   </div>
-  </form>
- </div>
-
- <div class="card">
-  <h3>Dènye tranzaksyon</h3>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th>Pwodui</th><th>Kantite</th><th>Total</th><th>Dat</th></tr></thead>
-    <tbody id="salesList"></tbody>
-   </table>
-  </div>
- </div>
-</section>
-
-<!-- DEPANS -->
-<section id="expenses" class="page">
- <div class="card">
-  <div class="card-header"><h3>Anrejistre yon depans</h3></div>
-  <form id="expenseForm" class="form-grid">
-   <div class="field">
-    <label>Deskripsyon</label>
-    <input id="expenseDescription" required>
-   </div>
-   <div class="field">
-    <label>Montan</label>
-    <input id="expenseAmount" type="number" min=".01" step=".01" required>
-   </div>
-   <div class="field full">
-    <button class="btn">Anrejistre depans</button>
-   </div>
-  </form>
- </div>
-
- <div class="card">
-  <h3>Lis depans yo</h3>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th>Deskripsyon</th><th>Montan</th><th>Dat</th></tr></thead>
-    <tbody id="expenseList"></tbody>
-   </table>
-  </div>
- </div>
-</section>
-
-<!-- RAPÒ -->
-<section id="reports" class="page">
- <div class="card">
-  <div class="card-header"><h3>Rapò lavant chak jou</h3></div>
-  <div class="field">
-   <label>Chwazi yon dat</label>
-   <input type="date" id="reportDate">
-  </div>
-  <br>
-  <div class="stats">
-   <div class="stat"><p>Total lavant</p><h2 id="reportSales">0</h2></div>
-   <div class="stat"><p>Total depans</p><h2 id="reportExpenses">0</h2></div>
-   <div class="stat"><p>Benefis brit</p><h2 id="reportProfit">0</h2></div>
-   <div class="stat"><p>Tranzaksyon</p><h2 id="reportCount">0</h2></div>
-  </div>
-  <button class="btn btn-light" onclick="window.print()">Enprime rapò</button>
- </div>
-</section>
-
-<!-- ADMINISTRATION -->
-<section id="settings" class="page">
- <div class="card">
-  <div class="card-header"><h3>Enfòmasyon biznis mwen</h3></div>
-  <form id="businessForm" class="form-grid">
-   <div class="field full">
-    <label>Foto / Logo biznis</label>
-    <img id="profilePreview" class="profile-preview" alt="Logo biznis">
-    <input type="file" id="businessImage" accept="image/*">
-   </div>
-   <div class="field">
-    <label>Non biznis</label>
-    <input id="businessName" required>
-   </div>
-   <div class="field">
-    <label>Telefòn</label>
-    <input id="businessPhone">
-   </div>
-   <div class="field">
-    <label>Adrès</label>
-    <input id="businessAddress">
-   </div>
-   <div class="field">
-    <label>Deviz</label>
-    <select id="businessCurrency">
-     <option value="HTG">HTG - Goud</option>
-     <option value="USD">USD - Dola</option>
-    </select>
-   </div>
-   <div class="field full">
-    <button class="btn">Sove enfòmasyon yo</button>
-   </div>
-  </form>
- </div>
-
- <div class="card">
-  <h3>Kreye yon lòt biznis</h3>
-  <form id="newBusinessForm" class="form-grid">
-   <div class="field">
-    <label>Non biznis</label>
-    <input id="newBusinessName" required>
-   </div>
-   <div class="field">
-    <label>Deviz</label>
-    <select id="newBusinessCurrency">
-     <option value="HTG">HTG</option>
-     <option value="USD">USD</option>
-    </select>
-   </div>
-   <div class="field full">
-    <button class="btn">Kreye biznis</button>
-   </div>
-  </form>
- </div>
-</section>
-
-</main>
-</div>
-
+<section class="page" id="settings" hidden>
+<div class="card" id="editCard"><h3>Biznis mwen</h3><form id="businessForm">
+<input name="name" placeholder="Non biznis" required><input name="phone" placeholder="Telefòn"><input name="address" placeholder="Adrès">
+<button class="btn">Sove</button></form></div>
+<div class="card"><h3>Kreye yon biznis</h3><form id="newBusinessForm">
+<input name="name" placeholder="Non biznis" required><select name="currency"><option>HTG</option><option>USD</option></select>
+<button class="btn">Kreye biznis</button></form></div>
+<button class="btn" id="logout">Dekonekte</button></section>
+</main></div>
 <div id="message" role="status"></div>
-
 <script>
-// ======================================
-// 1. KONFIGIRASYON SUPABASE
-// ======================================
-
-const SUPABASE_URL =
-'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtneWZjbnJhbWt2Y3hyZXdhc3F2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MjYyNzAsImV4cCI6MjExNDAwMjI3MH0.ujlPPt--0KukEJ1MBRZQYadiFbXT1uCH6LreanPgABc';
-
-const SUPABASE_KEY =
-'sb_publishable_2skC1MAzxMy5mEhmVrvAQg_ZaSd9pUj';
-
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-// ======================================
-// 2. DONE GLOBAL
-// ======================================
-
-let user=null;
-let businesses=[];
-let business=null;
-let products=[];
-let sales=[];
-let expenses=[];
-let chart=null;
-let isSignup=false;
-let loading=false;
-
+const URL_='https://kgyfcnramkvcxrewasqv.supabase.co',KEY='sb_publishable_2skC1MAzxMy5mEhmVrvAQg_ZaSd9pUj';
 const $=id=>document.getElementById(id);
-
-function notify(message){
- const el=$('message');
- el.textContent=message;
- el.style.display='block';
- clearTimeout(notify.timer);
- notify.timer=setTimeout(()=>el.style.display='none',4000);
+let ses=null,biz=[],b=null,products=[],sales=[],expenses=[],signup=false,timer;
+const say=t=>{$('message').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('message').textContent='',7000)};
+const keep=s=>{ses=s&&{access_token:s.access_token,refresh_token:s.refresh_token,exp:Date.now()+(s.expires_in-60)*1000};try{ses?localStorage.setItem('bm',JSON.stringify(ses)):localStorage.removeItem('bm')}catch{}};
+async function call(path,body,method){
+ const h={apikey:KEY,'Content-Type':'application/json'};
+ if(ses&&!path.startsWith('/auth/'))h.Authorization='Bearer '+ses.access_token;
+ const r=await fetch(URL_+path,{method:method||(body?'POST':'GET'),headers:h,body:body&&JSON.stringify(body)});
+ const t=await r.text(),d=t?JSON.parse(t):null;
+ if(!r.ok)throw Error(d?.msg||d?.message||d?.error_description||'Erè '+r.status);
+ return d;
 }
-
-function money(minor){
- return new Intl.NumberFormat('fr-FR',{
-  style:'currency',
-  currency:business?.currency||'HTG'
- }).format(Number(minor||0)/100);
+async function api(path,body,method){
+ if(Date.now()>ses.exp)keep(await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.refresh_token}));
+ return call('/rest/v1/'+path,body,method);
 }
-
-function escapeHTML(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;',
-  '"':'&quot;',"'":'&#39;'
- }[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const money=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:b?.currency||'HTG'}).format(v/100);
+const day=d=>new Date(d).toLocaleDateString('en-CA');
+const cents=v=>Math.round(Number(v)*100);
+const rows=(a,fn)=>a.map(x=>`<tr>${fn(x).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||'<tr><td>Poko gen anyen.</td></tr>';
+const sum=(a,fn)=>a.reduce((n,x)=>n+fn(x),0);
+function stats(date){
+ const s=sales.filter(x=>day(x.created_at)===date),total=sum(s,x=>x.total_minor);
+ const cost=sum(s,x=>sum(x.sale_items,i=>i.cost_minor*i.quantity));
+ const exp=sum(expenses.filter(x=>day(x.created_at)===date),x=>x.amount_minor);
+ return [['Vant',total],['Depans',exp],['Benefis brit',total-cost],['Benefis nèt',total-cost-exp]].map(([l,v])=>`<div><p>${l}</p><h2>${money(v)}</h2></div>`).join('');
 }
-
-function today(){
- const d=new Date();
- return [
-  d.getFullYear(),
-  String(d.getMonth()+1).padStart(2,'0'),
-  String(d.getDate()).padStart(2,'0')
- ].join('-');
+function render(){
+ $('todayStats').innerHTML=stats(day(Date.now()));
+ $('reportStats').innerHTML=stats($('reportDate').value);
+ const week=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return [d,sum(sales.filter(x=>day(x.created_at)===day(d)),x=>x.total_minor)]});
+ const max=Math.max(1,...week.map(w=>w[1]));
+ $('chart').innerHTML=week.map(([d,v])=>`<div><i style="height:${v/max*110}px"></i>${d.getDate()}</div>`).join('');
+ $('productList').innerHTML=rows(products,p=>[esc(p.name),money(p.price_minor),'Stock: '+p.stock,`<button class="nav" data-del="${p.id}">Efase</button>`]);
+ $('saleProduct').innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} - ${money(p.price_minor)} (${p.stock})</option>`).join('');
+ $('salesList').innerHTML=rows(sales.slice(0,30),s=>[s.sale_items.map(i=>`${esc(i.products?.name)} × ${i.quantity}`).join(', '),money(s.total_minor),new Date(s.created_at).toLocaleString('fr-FR')]);
+ $('expenseList').innerHTML=rows(expenses.slice(0,50),e=>[esc(e.description),money(e.amount_minor),day(e.created_at)]);
 }
-
-function dayRange(date){
- const start=new Date(date+'T00:00:00');
- const end=new Date(date+'T00:00:00');
- end.setDate(end.getDate()+1);
- return {start:start.toISOString(),end:end.toISOString()};
+async function refresh(){
+ if(!b)return;
+ const q=`business_id=eq.${b.id}`,c=`${q}&currency=eq.${b.currency}&cancelled_at=is.null&order=created_at.desc`;
+ [products,sales,expenses]=await Promise.all([
+  api(`products?${q}&archived=eq.false&currency=eq.${b.currency}&order=name`),
+  api(`sales?select=*,sale_items(quantity,cost_minor,products(name))&${c}`),
+  api(`expenses?${c}`)]);
+ render();
 }
-
-// ======================================
-// 3. OTANTIFIKASYON
-// ======================================
-
-$('switchAuth').onclick=()=>{
- isSignup=!isSignup;
- $('authButton').textContent=isSignup?'Kreye kont':'Konekte';
- $('authSubtitle').textContent=isSignup?
-  'Kreye kont BIZMANAGER ou':'Konekte pou kontinye';
- $('switchAuth').textContent=isSignup?
-  'Ou deja gen kont? Konekte':'Ou poko gen kont? Kreye yon kont';
-};
-
-$('authForm').onsubmit=async e=>{
- e.preventDefault();
- $('authButton').disabled=true;
-
- try{
-  const email=$('email').value.trim();
-  const password=$('password').value;
-
-  const result=isSignup?
-   await db.auth.signUp({email,password}):
-   await db.auth.signInWithPassword({email,password});
-
-  if(result.error)throw result.error;
-
-  if(isSignup&&!result.data.session){
-   notify('Verifye imèl ou pou konfime kont ou.');
-   return;
-  }
-
-  user=result.data.user;
-  await startApp();
-
- }catch(err){
-  notify(err.message);
- }finally{
-  $('authButton').disabled=false;
- }
-};
-
-// Evite lanse aplikasyon an plizyè fwa.
-db.auth.onAuthStateChange((event,session)=>{
- if(event==='SIGNED_OUT'){
-  user=null;
-  $('application').hidden=true;
-  $('authScreen').hidden=false;
- });
- }
+async function pick(id){
+ b=biz.find(x=>x.id===id)||biz[0];$('editCard').hidden=!b;
+ if(!b){page('settings');say('Kreye premye biznis ou.');return}
+ $('bizSelect').value=b.id;
+ const f=$('businessForm').elements;f.namedItem('name').value=b.name;f.namedItem('phone').value=b.phone||'';f.namedItem('address').value=b.address||'';
+ await refresh();
+}
+async function start(){
+ $('auth').hidden=!!ses;$('app').hidden=!ses;
+ if(!ses)return;
+ biz=await api('businesses?order=created_at');
+ $('bizSelect').replaceChildren(...biz.map(x=>new Option(`${x.name} (${x.currency})`,x.id)));
+ await pick(b?.id);
+}
+function page(p){
+ document.querySelectorAll('.page').forEach(e=>e.hidden=e.id!==p);
+ document.querySelectorAll('[data-p]').forEach(e=>{e.classList.toggle('on',e.dataset.p===p);if(e.dataset.p===p)$('title').textContent=e.textContent.slice(2)});
+}
+const run=async fn=>{try{await fn()}catch(e){say('Erè: '+e.message)}};
+function form(id,fn){$(id).onsubmit=e=>{
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),btn=f.querySelector('button');
+ if(btn.disabled)return;btn.disabled=true;
+ run(()=>fn(d,f)).finally(()=>btn.disabled=false);
+}}
+form('authForm',async(d,f)=>{
+ const s=signup?await call('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),d)
+  :await call('/auth/v1/token?grant_type=password',d);
+ if(!s.access_token){say('Gade imèl ou (ak Spam) pou konfime kont lan.');return}
+ keep(s);f.reset();await start();
 });
-
-// ======================================
-// 4. LANSE APLIKASYON AN
-// ======================================
-
-async function startApp(){
- if(loading)return;
- loading=true;
-
- try{
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-
-  if(!data.session){
-   $('application').hidden=true;
-   $('authScreen').hidden=false;
-   return;
-  }
-
-  user=data.session.user;
-  $('authScreen').hidden=true;
-  $('application').hidden=false;
-
-  await loadBusinesses();
-
- }catch(err){
-  notify(err.message);
- }finally{
-  loading=false;
- }
-}
-
-// ======================================
-// 5. JESYON BIZNIS
-// ======================================
-
-async function loadBusinesses(){
- const {data,error}=await db
-  .from('businesses')
-  .select('*')
-  .order('created_at');
-
- if(error)throw error;
-
- businesses=data||[];
-
- $('businessSelect').innerHTML='';
-
- businesses.forEach(b=>{
-  $('businessSelect').add(
-   new Option(b.name,b.id)
-  );
- });
-
- if(!businesses.length){
-  business=null;
-  notify('Ale nan Biznis mwen pou kreye premye biznis ou.');
-  navigate('settings');
-  return;
- }
-
- await selectBusiness(businesses[0].id);
-}
-
-$('businessSelect').onchange=async e=>{
- try{
-  await selectBusiness(e.target.value);
- }catch(err){notify(err.message)}
-};
-
-async function selectBusiness(id){
- business=businesses.find(b=>b.id===id);
- if(!business)return;
-
- $('businessSelect').value=id;
- $('businessName').value=business.name||'';
- $('businessPhone').value=business.phone||'';
- $('businessAddress').value=business.address||'';
- $('businessCurrency').value=business.currency||'HTG';
-
- $('profilePreview').src=business.photo_url||'';
- $('headerPhoto').src=business.photo_url||'';
-
- await refreshData();
-}
-
-// ======================================
-// 6. CHAJMAN DONE YO
-// ======================================
-
-async function refreshData(){
- if(!business)return;
-
- const id=business.id;
-
- const [p,s,e]=await Promise.all([
-  db.from('products').select('*')
-   .eq('business_id',id).order('name'),
-  db.from('sales').select('*')
-   .eq('business_id',id).order('created_at',{ascending:false}),
-  db.from('expenses').select('*')
-   .eq('business_id',id).order('created_at',{ascending:false})
- ]);
-
- if(p.error)throw p.error;
- if(s.error)throw s.error;
- if(e.error)throw e.error;
-
- products=p.data||[];
- sales=s.data||[];
- expenses=e.data||[];
-
- renderProducts();
- renderSales();
- renderExpenses();
- renderDashboard();
- updateSaleProducts();
- renderReport();
-}
-
-// ======================================
-// 7. DASHBOARD
-// ======================================
-
-function renderDashboard(){
- const range=dayRange(today());
-
- const dailySales=sales.filter(s=>
-  s.created_at>=range.start&&s.created_at<range.end
- );
-
- const dailyExpenses=expenses.filter(e=>
-  e.created_at>=range.start&&e.created_at<range.end
- );
-
- const revenue=dailySales.reduce(
-  (sum,s)=>sum+Number(s.total_minor),0
- );
-
- const cost=dailyExpenses.reduce(
-  (sum,e)=>sum+Number(e.amount_minor),0
- );
-
- const profit=revenue-cost;
-
- $('todaySales').textContent=money(revenue);
- $('todayExpenses').textContent=money(cost);
- $('todayProfit').textContent=money(profit);
- $('productCount').textContent=products.length;
-
- $('summaryRevenue').textContent=money(revenue);
- $('summaryExpenses').textContent=money(cost);
- $('summaryProfit').textContent=money(profit);
-
- $('recentSales').innerHTML=sales.slice(0,6).map(s=>`
-  <tr>
-   <td>${escapeHTML(s.product_name)}</td>
-   <td>${s.quantity}</td>
-   <td>${money(s.total_minor)}</td>
-   <td>${new Date(s.created_at).toLocaleDateString()}</td>
-  </tr>
- `).join('')||'<tr><td colspan="4">Pa gen lavant ankò.</td></tr>';
-
- renderChart();
-}
-
-function renderChart(){
- const labels=[];
- const values=[];
-
- for(let i=6;i>=0;i--){
-  const d=new Date();
-  d.setDate(d.getDate()-i);
-
-  const key=[
-   d.getFullYear(),
-   String(d.getMonth()+1).padStart(2,'0'),
-   String(d.getDate()).padStart(2,'0')
-  ].join('-');
-
-  const range=dayRange(key);
-
-  labels.push(d.toLocaleDateString('fr-FR',{
-   weekday:'short',day:'numeric'
-  }));
-
-  values.push(sales.filter(s=>
-   s.created_at>=range.start&&s.created_at<range.end
-  ).reduce((sum,s)=>sum+Number(s.total_minor)/100,0));
- }
-
- if(chart)chart.destroy();
-
- chart=new Chart($('salesChart'),{
-  type:'line',
-  data:{
-   labels,
-   datasets:[{
-    label:'Lavant',
-    data:values,
-    borderColor:'#1769E8',
-    backgroundColor:'rgba(23,105,232,.12)',
-    fill:true,
-    tension:.4
-   }]
-  },
-  options:{
-   responsive:true,
-   plugins:{legend:{display:false}},
-   scales:{y:{beginAtZero:true}}
-  }
- });
-}
-
-// ======================================
-// 8. PWODUI AK STOCK
-// ======================================
-
-$('productForm').onsubmit=async e=>{
- e.preventDefault();
-
- try{
-  const name=$('productName').value.trim();
-  const price=Math.round(Number($('productPrice').value)*100);
-  const stock=Number($('productStock').value);
-
-  if(!name||!Number.isSafeInteger(price)||price<0||
-     !Number.isInteger(stock)||stock<0){
-   throw new Error('Verifye enfòmasyon pwodui a.');
-  }
-
-  const {error}=await db.from('products').insert({
-   business_id:business.id,
-   name,
-   price_minor:price,
-   currency:business.currency,
-   stock
-  });
-
-  if(error)throw error;
-
-  e.target.reset();
-  await refreshData();
-  notify('Pwodui anrejistre avèk siksè.');
-
- }catch(err){notify(err.message)}
-};
-
-function renderProducts(){
- $('productList').innerHTML=products.map(p=>`
-  <tr>
-   <td>${escapeHTML(p.name)}</td>
-   <td>${money(p.price_minor)}</td>
-   <td>${p.stock??0}</td>
-   <td>
-    <button class="btn btn-danger"
-     onclick="deleteProduct('${p.id}')">Efase</button>
-   </td>
-  </tr>
- `).join('')||'<tr><td colspan="4">Pa gen pwodui.</td></tr>';
-}
-
-async function deleteProduct(id){
- if(!confirm('Èske ou vle efase pwodui sa?'))return;
-
- try{
-  const {error}=await db.from('products')
-   .delete().eq('id',id).eq('business_id',business.id);
-
-  if(error)throw error;
-
-  await refreshData();
-  notify('Pwodui efase.');
- }catch(err){notify(err.message)}
-}
-
-// ======================================
-// 9. LAVANT
-// ======================================
-
-function updateSaleProducts(){
- $('saleProduct').innerHTML=products.map(p=>`
-  <option value="${p.id}">
-   ${escapeHTML(p.name)} - ${money(p.price_minor)}
-   (Stock: ${p.stock??0})
-  </option>
- `).join('');
-
- updateSaleTotal();
-}
-
-function updateSaleTotal(){
- const p=products.find(x=>x.id===$('saleProduct').value);
- const qty=Number($('saleQuantity').value||1);
-
- $('saleTotal').value=p?
-  money(Number(p.price_minor)*qty):'';
-}
-
-$('saleProduct').onchange=updateSaleTotal;
-$('saleQuantity').oninput=updateSaleTotal;
-
-$('saleForm').onsubmit=async e=>{
- e.preventDefault();
-
- try{
-  const p=products.find(x=>x.id===$('saleProduct').value);
-  const qty=Number($('saleQuantity').value);
-
-  if(!p)throw new Error('Chwazi yon pwodui.');
-  if(!Number.isInteger(qty)||qty<1||qty>Number(p.stock??0)){
-   throw new Error('Stock la pa sifi.');
-  }
-
-  const total=Number(p.price_minor)*qty;
-
-  // Verifye stock la anvan anrejistreman.
-  const {data:current,error:readError}=await db
-   .from('products').select('stock')
-   .eq('id',p.id).eq('business_id',business.id).single();
-
-  if(readError)throw readError;
-
-  if(Number(current.stock)<qty)
-   throw new Error('Stock la pa sifi ankò.');
-
-  const {error:saleError}=await db.from('sales').insert({
-   business_id:business.id,
-   product_id:p.id,
-   product_name:p.name,
-   quantity:qty,
-   unit_price_minor:Number(p.price_minor),
-   total_minor:total
-  });
-
-  if(saleError)throw saleError;
-
-  const {error:stockError}=await db.from('products')
-   .update({stock:Number(current.stock)-qty})
-   .eq('id',p.id)
-   .eq('business_id',business.id);
-
-  if(stockError){
-   notify('Vant anrejistre, men stock la bezwen koreksyon.');
-  }else{
-   notify('Vant anrejistre avèk siksè.');
-  }
-
-  e.target.reset();
-  await refreshData();
-
- }catch(err){notify(err.message)}
-};
-
-function renderSales(){
- $('salesList').innerHTML=sales.slice(0,30).map(s=>`
-  <tr>
-   <td>${escapeHTML(s.product_name)}</td>
-   <td>${s.quantity}</td>
-   <td>${money(s.total_minor)}</td>
-   <td>${new Date(s.created_at).toLocaleString()}</td>
-  </tr>
- `).join('')||'<tr><td colspan="4">Pa gen tranzaksyon.</td></tr>';
-}
-
-// ======================================
-// 10. DEPANS
-// ======================================
-
-$('expenseForm').onsubmit=async e=>{
- e.preventDefault();
-
- try{
-  const description=$('expenseDescription').value.trim();
-  const amount=Math.round(Number($('expenseAmount').value)*100);
-
-  if(!description||!Number.isSafeInteger(amount)||amount<=0)
-   throw new Error('Verifye depans lan.');
-
-  const {error}=await db.from('expenses').insert({
-   business_id:business.id,
-   description,
-   amount_minor:amount
-  });
-
-  if(error)throw error;
-
-  e.target.reset();
-  await refreshData();
-  notify('Depans anrejistre.');
-
- }catch(err){notify(err.message)}
-};
-
-function renderExpenses(){
- $('expenseList').innerHTML=expenses.slice(0,50).map(e=>`
-  <tr>
-   <td>${escapeHTML(e.description)}</td>
-   <td>${money(e.amount_minor)}</td>
-   <td>${new Date(e.created_at).toLocaleDateString()}</td>
-  </tr>
- `).join('')||'<tr><td colspan="3">Pa gen depans.</td></tr>';
-}
-
-// ======================================
-// 11. RAPO CHAK JOU
-// ======================================
-
-$('reportDate').value=today();
-$('reportDate').onchange=renderReport;
-
-function renderReport(){
- if(!business)return;
-
- const date=$('reportDate').value||today();
- const range=dayRange(date);
-
- const daySales=sales.filter(s=>
-  s.created_at>=range.start&&s.created_at<range.end
- );
-
- const dayExpenses=expenses.filter(e=>
-  e.created_at>=range.start&&e.created_at<range.end
- );
-
- const revenue=daySales.reduce(
-  (a,s)=>a+Number(s.total_minor),0
- );
-
- const cost=dayExpenses.reduce(
-  (a,e)=>a+Number(e.amount_minor),0
- );
-
- $('reportSales').textContent=money(revenue);
- $('reportExpenses').textContent=money(cost);
- $('reportProfit').textContent=money(revenue-cost);
- $('reportCount').textContent=daySales.length;
-}
-
-// ======================================
-// 12. FOTO AK PWOFIL BIZNIS
-// ======================================
-
-$('businessImage').onchange=e=>{
- const file=e.target.files[0];
- if(!file)return;
-
- if(!file.type.startsWith('image/')){
-  notify('Chwazi yon imaj.');
-  return;
- }
-
- if(file.size>5*1024*1024){
-  notify('Imaj la pa dwe depase 5 MB.');
-  return;
- }
-
- $('profilePreview').src=URL.createObjectURL(file);
-};
-
-$('businessForm').onsubmit=async e=>{
- e.preventDefault();
-
- try{
-  if(!business)throw new Error('Kreye yon biznis anvan.');
-
-  let photo_url=business.photo_url||'';
-  const file=$('businessImage').files[0];
-
-  if(file){
-   const ext=file.name.split('.').pop().toLowerCase();
-   const path=`${business.id}/${Date.now()}.${ext}`;
-
-   const {error:uploadError}=await db.storage
-    .from('business-photos')
-    .upload(path,file,{upsert:true});
-
-   if(uploadError)throw uploadError;
-
-   const {data}=db.storage
-    .from('business-photos').getPublicUrl(path);
-
-   photo_url=data.publicUrl;
-  }
-
-  const {error}=await db.from('businesses')
-   .update({
-    name:$('businessName').value.trim(),
-    phone:$('businessPhone').value.trim(),
-    address:$('businessAddress').value.trim(),
-    currency:$('businessCurrency').value,
-    photo_url
-   })
-   .eq('id',business.id);
-
-  if(error)throw error;
-
-  $('businessImage').value='';
-  await loadBusinesses();
-  notify('Pwofil biznis la ajou.');
-
- }catch(err){notify(err.message)}
-};
-
-// ======================================
-// 13. KREYE PLIZYÈ BIZNIS
-// ======================================
-
-$('newBusinessForm').onsubmit=async e=>{
- e.preventDefault();
-
- try{
-  const name=$('newBusinessName').value.trim();
-
-  if(!name)throw new Error('Antre non biznis la.');
-
-  const {error}=await db.from('businesses').insert({
-   owner_id:user.id,
-   name,
-   currency:$('newBusinessCurrency').value
-  });
-
-  if(error)throw error;
-
-  e.target.reset();
-  await loadBusinesses();
-  notify('Nouvo biznis kreye.');
-
- }catch(err){notify(err.message)}
-};
-
-// ======================================
-// 14. NAVIGASYON
-// ======================================
-
-const titles={
- dashboard:'Dashboard',
- products:'Jesyon pwodui',
- sales:'Jesyon lavant',
- expenses:'Jesyon depans',
- reports:'Rapò biznis',
- settings:'Administrasyon biznis'
-};
-
-function navigate(page){
- document.querySelectorAll('.page').forEach(el=>{
-  el.classList.toggle('active',el.id===page);
- });
-
- document.querySelectorAll('.nav[data-page]').forEach(el=>{
-  el.classList.toggle('active',el.dataset.page===page);
- });
-
- $('pageTitle').textContent=titles[page]||'Dashboard';
-}
-
-document.querySelectorAll('.nav[data-page]').forEach(btn=>{
- btn.onclick=()=>navigate(btn.dataset.page);
+const done=async(f,fn)=>{f.reset();say('Anrejistre.');await fn()};
+form('productForm',async(d,f)=>{if(!b)throw Error('Kreye yon biznis anvan.');
+ await api('products',{business_id:b.id,name:d.name.trim(),currency:b.currency,price_minor:cents(d.price),cost_minor:cents(d.cost),stock:Number(d.stock)});await done(f,refresh)});
+form('saleForm',async(d,f)=>{await api('rpc/create_sale',{p_product:d.product,p_qty:Number(d.qty)});await done(f,refresh)});
+form('expenseForm',async(d,f)=>{if(!b)throw Error('Kreye yon biznis anvan.');
+ await api('expenses',{business_id:b.id,description:d.description.trim(),currency:b.currency,amount_minor:cents(d.amount)});await done(f,refresh)});
+form('businessForm',async d=>{await api('businesses?id=eq.'+b.id,d,'PATCH');say('Sove.');await start()});
+form('newBusinessForm',async(d,f)=>{await api('businesses',{name:d.name.trim(),currency:d.currency});await done(f,start)});
+$('switch').onclick=()=>{signup=!signup;
+ $('authButton').textContent=signup?'Kreye kont':'Konekte';
+ $('sub').textContent=signup?'Kreye kont BIZMANAGER ou':'Konekte pou kontinye';
+ $('switch').textContent=signup?'Ou deja gen kont? Konekte':'Ou poko gen kont? Kreye yon kont'};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-p],[data-del]');if(!t)return;
+ if(t.dataset.p)page(t.dataset.p);
+ else if(confirm('Efase pwodui sa a?'))run(async()=>{await api('products?id=eq.'+t.dataset.del,{archived:true},'PATCH');await refresh()});
 });
-
-// ======================================
-// 15. DEKONEKSYON
-// ======================================
-
-$('logout').onclick=async()=>{
- try{
-  const {error}=await db.auth.signOut();
-  if(error)throw error;
-  location.reload();
- }catch(err){notify(err.message)}
-};
-
-// ======================================
-// 16. DEMARAJ
-// ======================================
-
-$('reportDate').value=today();
-
-startApp();
-</script>
-</body>
-</html>
+$('bizSelect').onchange=e=>run(()=>pick(e.target.value));
+$('logout').onclick=()=>{keep(null);location.reload()};
+$('reportDate').value=day(Date.now());$('reportDate').onchange=render;
+const h=new URLSearchParams(location.hash.slice(1));
+if(h.get('access_token'))keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:Number(h.get('expires_in'))});
+else{try{ses=JSON.parse(localStorage.getItem('bm'))}catch{}if(h.get('error_description'))say(h.get('error_description'))}
+if(location.hash)history.replaceState(null,'',location.pathname);
+run(start);
+</script></body></html>
