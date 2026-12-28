@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ht" translate="no"><head><meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BizManager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#F7F9FC;color:#172033}
+main{max-width:460px;margin:auto;padding:16px;display:grid;gap:12px}h1{color:#1769E8;margin:0}
+form,.card{display:grid;gap:8px;background:#fff;padding:14px;border-radius:12px}
+input,select,button{font:inherit;min-height:46px;padding:0 10px;border-radius:8px;border:1px solid #ccd}
+button{background:#1769E8;color:#fff;border:0}.alt{background:#EAF2FF;color:#0D47A1}
+</style></head><body><main>
+<h1>BizManager</h1><p id="msg" role="status"></p>
+<form id="auth" hidden>
+<input name="email" type="email" placeholder="Imèl" required>
+<input name="password" type="password" placeholder="Modpas (8 karaktè pou pi piti)" minlength="8" required>
+<button name="act" value="in">Konekte</button><button class="alt" name="act" value="up">Kreye kont</button>
+</form>
+<div id="app" hidden style="display:none;gap:12px">
+<form id="biz"><input name="name" placeholder="Non nouvo biznis" required><select name="currency"><option>HTG</option><option>USD</option></select><button>Kreye biznis</button></form>
+<select id="list" aria-label="Biznis"></select>
+<form id="prod"><input name="name" placeholder="Non pwodui" required><input name="price" type="number" step="0.01" min="0" placeholder="Pri vant" required><button>Ajoute pwodui</button></form>
+<div class="card" id="items"></div>
+<button class="alt" id="out">Dekonekte</button>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
+const db=supabase.createClient('https://kgyfcnramkvcxrewasqv.supabase.co','sb_publishable_2skC1MAzxMy5mEhmVrvAQg_ZaSd9pUj');
+let biz=[];
+async function show(session){
+ $('auth').hidden=!!session;$('app').style.display=session?'grid':'none';$('app').hidden=!session;
+ if(session)await loadBiz();
+}
+async function loadBiz(){
+ const{data,error}=await db.from('businesses').select().order('created_at');
+ if(error)return say(error.message);
+ biz=data;$('list').replaceChildren(...data.map(b=>new Option(`${b.name} (${b.currency})`,b.id)));
+ $('prod').hidden=!data.length;await loadProducts();
+}
+async function loadProducts(){
+ const b=biz.find(x=>x.id===$('list').value);
+ if(!b){$('items').textContent='Kreye premye biznis ou.';return}
+ const{data,error}=await db.from('products').select().eq('business_id',b.id).order('name');
+ if(error)return say(error.message);
+ $('items').replaceChildren(...data.map(p=>Object.assign(document.createElement('div'),{textContent:`${p.name}: ${(p.price_minor/100).toFixed(2)} ${p.currency}`})));
+ if(!data.length)$('items').textContent='Poko gen pwodui.';
+}
+function submit(id,fn){$(id).onsubmit=async e=>{
+ e.preventDefault();say('Tann...');const form=e.target;
+ const{error}=await fn(Object.fromEntries(new FormData(form)),e.submitter);
+ if(error)say(error.message);else if(id!=='auth'){say('Anrejistre.');form.reset();id==='biz'?await loadBiz():await loadProducts()}
+}}
+submit('auth',async(d,btn)=>{
+ const cred={email:d.email,password:d.password};
+ if(btn.value==='in'){const r=await db.auth.signInWithPassword(cred);if(!r.error)say('');return r}
+ const r=await db.auth.signUp({...cred,options:{emailRedirectTo:location.href.split('#')[0]}});
+ if(!r.error)say('Gade imèl ou pou konfime kont lan.');return r;
+});
+submit('biz',d=>db.from('businesses').insert({name:d.name.trim(),currency:d.currency}));
+submit('prod',d=>{const b=biz.find(x=>x.id===$('list').value);return db.from('products').insert({business_id:b.id,name:d.name.trim(),currency:b.currency,price_minor:Math.round(d.price*100)})});
+$('list').onchange=loadProducts;
+$('out').onclick=()=>db.auth.signOut();
+db.auth.onAuthStateChange((_,s)=>setTimeout(()=>show(s)));
+</script></body></html>
