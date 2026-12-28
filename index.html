@@ -1,90 +1,148 @@
-<!doctype html>
-<html lang="ht" translate="no"><head><meta charset="utf-8">
-<meta name="google" content="notranslate">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BizManager</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#F7F9FC;color:#172033}
-main{max-width:460px;margin:auto;padding:16px;display:grid;gap:12px}h1{color:#1769E8;margin:0}
-form,.card{display:grid;gap:8px;background:#fff;padding:14px;border-radius:12px}
-input,select,button{font:inherit;min-height:46px;padding:0 10px;border-radius:8px;border:1px solid #ccd}
-button{background:#1769E8;color:#fff;border:0}.alt{background:#EAF2FF;color:#0D47A1}
-[hidden]{display:none!important}
-#msg{position:fixed;left:12px;right:12px;bottom:12px;background:#172033;color:#fff;padding:14px;border-radius:10px;margin:0}#msg:empty{display:none}
-</style></head><body><main>
-<h1>BizManager</h1><p id="msg" role="status"></p>
-<form id="auth" method="post" onsubmit="return false" hidden>
-<input name="email" type="email" placeholder="Imèl" required>
-<input name="password" type="password" placeholder="Modpas (8 karaktè pou pi piti)" minlength="8" required>
-<button name="act" value="in">Konekte</button><button class="alt" name="act" value="up">Kreye kont</button>
-</form>
-<div id="app" hidden style="display:none;gap:12px">
-<form id="biz"><input name="name" placeholder="Non nouvo biznis" required><select name="currency"><option>HTG</option><option>USD</option></select><button>Kreye biznis</button></form>
-<select id="list" aria-label="Biznis"></select>
-<form id="prod"><input name="name" placeholder="Non pwodui" required><input name="price" type="number" step="0.01" min="0" placeholder="Pri vant" required><button>Ajoute pwodui</button></form>
-<div class="card" id="items"></div>
-<button class="alt" id="out">Dekonekte</button>
-</div></main>
-<script>onerror=m=>{document.getElementById("msg").textContent="Erè: "+m}</script>
-<script>
-const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
-const URL_='https://kgyfcnramkvcxrewasqv.supabase.co',KEY='sb_publishable_2skC1MAzxMy5mEhmVrvAQg_ZaSd9pUj';
-let ses=null,biz=[];
-const keep=s=>{ses=s&&{access_token:s.access_token,refresh_token:s.refresh_token,exp:Date.now()+(s.expires_in-60)*1000};try{ses?localStorage.setItem('bm',JSON.stringify(ses)):localStorage.removeItem('bm')}catch{}};
-async function call(path,body,extra={}){
- const h={apikey:KEY,'Content-Type':'application/json',...extra};
- if(ses&&!path.startsWith('/auth/'))h.Authorization='Bearer '+ses.access_token;
- const r=await fetch(URL_+path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body)});
- const text=await r.text(),data=text?JSON.parse(text):null;
- if(!r.ok)throw new Error(data?.msg||data?.message||data?.error_description||'Erè '+r.status);
- return data;
-}
-async function api(path,body){
- if(Date.now()>ses.exp){
-  try{keep(await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.refresh_token}))}
-  catch(e){if(navigator.onLine){keep(null);show()}throw e}
- }
- return call(path,body,body?{Prefer:'return=minimal'}:{});
-}
-async function show(){
- $('auth').hidden=!!ses;$('app').hidden=!ses;$('app').style.display=ses?'grid':'none';
- if(ses)await loadBiz();
-}
-async function loadBiz(){
- biz=await api('/rest/v1/businesses?select=*&order=created_at');
- $('list').replaceChildren(...biz.map(b=>new Option(`${b.name} (${b.currency})`,b.id)));
- $('prod').hidden=!biz.length;await loadProducts();
-}
-async function loadProducts(){
- const b=biz.find(x=>x.id===$('list').value);
- if(!b){$('items').textContent='Kreye premye biznis ou.';return}
- const data=await api('/rest/v1/products?select=*&order=name&business_id=eq.'+b.id);
- $('items').replaceChildren(...data.map(p=>Object.assign(document.createElement('div'),{textContent:`${p.name}: ${(p.price_minor/100).toFixed(2)} ${p.currency}`})));
- if(!data.length)$('items').textContent='Poko gen pwodui.';
-}
-const run=async fn=>{try{await fn()}catch(e){say('Erè: '+e.message)}};
-function submit(id,fn){$(id).onsubmit=e=>{
- e.preventDefault();say('Tann...');const form=e.target,d=Object.fromEntries(new FormData(form)),btn=e.submitter;
- run(()=>fn(d,form,btn));
-}}
-submit('auth',async(d,form,btn)=>{
- const cred={email:d.email,password:d.password};
- const s=btn?.value==='up'
-  ?await call('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),cred)
-  :await call('/auth/v1/token?grant_type=password',cred);
- if(!s.access_token){say('Gade imèl ou (ak Spam) pou konfime kont lan, epi konekte.');return}
- keep(s);say('');form.reset();await show();
-});
-submit('biz',async(d,form)=>{await api('/rest/v1/businesses',{name:d.name.trim(),currency:d.currency});form.reset();say('Anrejistre.');await loadBiz()});
-submit('prod',async(d,form)=>{const b=biz.find(x=>x.id===$('list').value);
- await api('/rest/v1/products',{business_id:b.id,name:d.name.trim(),currency:b.currency,price_minor:Math.round(d.price*100)});
- form.reset();say('Anrejistre.');await loadProducts()});
-$('list').onchange=()=>run(loadProducts);
-$('out').onclick=()=>{keep(null);say('');show()};
-const h=new URLSearchParams(location.hash.slice(1));
-if(h.get('access_token')){keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:Number(h.get('expires_in'))});say('Kont lan konfime.')}
-else{try{ses=JSON.parse(localStorage.getItem('bm'))}catch{}
- if(h.get('error_description'))say('Erè: '+h.get('error_description'))}
-if(location.hash)history.replaceState(null,'',location.pathname);
-run(show);
-</script></body></html>
+-- Ajoute enfòmasyon pwofil biznis la
+alter table public.businesses
+add column if not exists owner_id uuid references auth.users(id),
+add column if not exists photo_url text,
+add column if not exists phone text,
+add column if not exists address text;
+
+-- Mete pwopriyetè sou ansyen biznis yo si sa nesesè.
+-- Fè sa selon id itilizatè ki dwe posede chak biznis.
+
+alter table public.products
+add column if not exists stock integer not null default 0;
+
+-- Tab lavant
+create table if not exists public.sales (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references public.businesses(id) on delete cascade,
+  product_id uuid references public.products(id) on delete set null,
+  product_name text not null,
+  quantity integer not null check (quantity > 0),
+  unit_price_minor bigint not null check (unit_price_minor >= 0),
+  total_minor bigint not null check (total_minor >= 0),
+  created_at timestamptz not null default now()
+);
+
+-- Tab depans
+create table if not exists public.expenses (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references public.businesses(id) on delete cascade,
+  description text not null,
+  amount_minor bigint not null check (amount_minor > 0),
+  created_at timestamptz not null default now()
+);
+
+-- Index pou rapò yo
+create index if not exists sales_business_date
+on public.sales(business_id, created_at);
+
+create index if not exists expenses_business_date
+on public.expenses(business_id, created_at);
+
+create index if not exists products_business
+on public.products(business_id);
+
+-- Aktivasyon sekirite
+alter table public.businesses enable row level security;
+alter table public.products enable row level security;
+alter table public.sales enable row level security;
+alter table public.expenses enable row level security;
+
+-- Biznis
+drop policy if exists "business_owner_all" on public.businesses;
+create policy "business_owner_all"
+on public.businesses for all
+to authenticated
+using (owner_id = auth.uid())
+with check (owner_id = auth.uid());
+
+-- Pwodui
+drop policy if exists "product_owner_all" on public.products;
+create policy "product_owner_all"
+on public.products for all
+to authenticated
+using (
+  exists (
+    select 1 from public.businesses b
+    where b.id = business_id and b.owner_id = auth.uid()
+  )
+)
+with check (
+  exists (
+    select 1 from public.businesses b
+    where b.id = business_id and b.owner_id = auth.uid()
+  )
+);
+
+-- Lavant
+drop policy if exists "sales_owner_all" on public.sales;
+create policy "sales_owner_all"
+on public.sales for all
+to authenticated
+using (
+  exists (
+    select 1 from public.businesses b
+    where b.id = business_id and b.owner_id = auth.uid()
+  )
+)
+with check (
+  exists (
+    select 1 from public.businesses b
+    where b.id = business_id and b.owner_id = auth.uid()
+  )
+);
+
+-- Depans
+drop policy if exists "expenses_owner_all" on public.expenses;
+create policy "expenses_owner_all"
+on public.expenses for all
+to authenticated
+using (
+  exists (
+    select 1 from public.businesses b
+    where b.id = business_id and b.owner_id = auth.uid()
+  )
+)
+with check (
+  exists (
+    select 1 from public.businesses b
+    where b.id = business_id and b.owner_id = auth.uid()
+  )
+);
+
+-- Storage pou foto biznis
+insert into storage.buckets (id, name, public)
+values ('business-photos', 'business-photos', true)
+on conflict (id) do nothing;
+
+drop policy if exists "business_photo_upload" on storage.objects;
+create policy "business_photo_upload"
+on storage.objects for insert
+to authenticated
+with check (
+  bucket_id = 'business-photos'
+  and exists (
+    select 1 from public.businesses b
+    where b.id::text = (storage.foldername(name))[1]
+    and b.owner_id = auth.uid()
+  )
+);
+
+drop policy if exists "business_photo_update" on storage.objects;
+create policy "business_photo_update"
+on storage.objects for update
+to authenticated
+using (
+  bucket_id = 'business-photos'
+  and exists (
+    select 1 from public.businesses b
+    where b.id::text = (storage.foldername(name))[1]
+    and b.owner_id = auth.uid()
+  )
+);
+
+drop policy if exists "business_photo_read" on storage.objects;
+create policy "business_photo_read"
+on storage.objects for select
+to public
+using (bucket_id = 'business-photos');
