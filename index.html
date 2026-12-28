@@ -35,6 +35,9 @@ article{padding:7px;gap:4px;font-size:13px;align-content:start}article img,.ph{a
 #order h3{margin:8px 0 0;font-size:16px}#order label{display:grid;gap:5px;font-size:13px;font-weight:700}
 #order input,textarea{width:100%;font:inherit;font-weight:400;border:1px solid #cfdad7;border-radius:10px;padding:10px 12px}
 #order small{text-align:center;color:#62706c}
+.hero{grid-template-columns:1fr!important;text-align:center;justify-items:center;overflow:hidden}
+.hero img{height:220px;max-height:220px!important;object-fit:contain;mix-blend-mode:multiply}
+@media(max-width:600px){.hero img{height:150px}}
 </style></head><body>
 <header><div class="wrap"><div class="row"><h1 id="shop">Boutik</h1><div><button class="ico" data-open="accPanel" aria-label="Kont mwen">👤</button> <button class="ico" data-open="cartPanel" aria-label="Panye">🛒 <b id="count">0</b></button></div></div>
 <input id="search" placeholder="Chèche yon pwodui" style="width:100%;margin-top:8px">
@@ -74,7 +77,7 @@ const money=(v,c)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:c}).
 function draw(){
  const cats=[...new Set(items.map(p=>p.category).filter(Boolean))],q=$('search').value.toLowerCase();
  $('cats').innerHTML=['',...cats].map(c=>{const i=items.find(p=>(!c||p.category===c)&&p.image_url);return `<button data-cat="${esc(c)}" class="${c===cat?'on':''}">${i?`<img class="tile" src="${esc(i.image_url)}" alt="">`:'<span class="tile"></span>'}${esc(c||'Tout')}</button>`}).join('');
- const hero=items.find(p=>p.image_url);if(hero){$('heroImg').src=hero.image_url;$('heroImg').hidden=false;$('heroTitle').textContent=hero.name}
+ if($('heroImg').hidden)slide();
  $('count').textContent=[...cart.values()].reduce((a,b)=>a+b,0);
  $('grid').innerHTML=items.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q)).map(p=>`<article>${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:'<div class="ph"></div>'}<strong>${esc(p.name)}</strong><span>${money(p.price_minor,p.currency)}</span>${p.available?`<button data-add="${p.id}">Ajoute</button>`:'<small>Fini nan stock</small>'}</article>`).join('')||'<p>Poko gen pwodui.</p>';
  let total=0,cur;
@@ -122,5 +125,12 @@ $('reset').onsubmit=e=>{e.preventDefault();const f=e.target;run(async()=>{
  const r=await fetch(URL_+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+ses.access_token,'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
  if(!r.ok){const d=await r.json();throw Error(d.msg||d.message||'Modpas la pa chanje')}
  f.reset();f.hidden=true;say('Modpas la chanje.')})};
+let k=0;
+function slide(){
+ const list=items.filter(p=>p.image_url);if(!list.length)return;
+ const p=list[k++%list.length],img=$('heroImg');img.src=p.image_url;img.alt=p.name;img.hidden=false;$('heroTitle').textContent=p.name;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:0,transform:'translateX(60px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
+}
+setInterval(slide,3500);
 run(load);
 </script></body></html>
