@@ -654,10 +654,7 @@ db.auth.onAuthStateChange((event,session)=>{
   user=null;
   $('application').hidden=true;
   $('authScreen').hidden=false;
- }
- if(session && !loading){
-  user=session.user;
-  startApp().catch(err=>notify(err.message));
+ });
  }
 });
 
