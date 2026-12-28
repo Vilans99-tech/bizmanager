@@ -31,7 +31,7 @@ form{display:grid;gap:10px}#msg{position:fixed;bottom:12px;left:12px;right:12px;
 <h2 id="boutik">Pwodui nou yo</h2><div id="grid"></div>
 <div class="perks"><div>🚚 <b>Livrezon</b><br>Bay adrès ou lè w ap kòmande</div><div>💵 <b>Peye lè w resevwa</b><br>Ou pa peye sou entènèt</div><div>📦 <b>Swiv kòmann ou</b><br>Nan kont ou</div></div>
 </main>
-<footer id="kontak"><b>Kontakte nou</b><div id="contact"></div><a id="wa" class="btn" target="_blank" rel="noopener" hidden>Ekri nou sou WhatsApp</a><a href="admin.html">Administrasyon</a></footer>
+<footer id="kontak"><div id="pages"></div><details><summary>Konfidansyalite</summary><p>Nou kenbe imèl ou, non, telefòn, adrès ak kòmann ou pou trete acha ou. Done yo estoke sou Supabase. Kontakte nou pou mande korije oswa efase yo.</p></details><b>Kontakte nou</b><div id="contact"></div><a id="wa" class="btn" target="_blank" rel="noopener" hidden>Ekri nou sou WhatsApp</a><a href="admin.html">Administrasyon</a></footer>
 <aside id="cartPanel" hidden><div class="row"><h2>Panye</h2><button class="ico" data-close>✕</button></div><div id="cart"></div>
 <form id="order"><input name="name" placeholder="Non ou" required><input name="phone" type="tel" placeholder="Telefòn" required><input name="address" placeholder="Adrès livrezon" required><button>Voye kòmann</button></form></aside>
 <aside id="accPanel" hidden><div class="row"><h2>Kont mwen</h2><button class="ico" data-close>✕</button></div>
@@ -77,6 +77,7 @@ async function load(){
  if(shop){$('shop').textContent=shop.name;document.title=shop.name;$('contact').textContent=[shop.phone,shop.address].filter(Boolean).join(' · ');
   items=await call('/rest/v1/rpc/shop_products',{p_business:shop.id},false)}
  const n=(shop?.phone||'').replace(/\D/g,'');if(n.length>=8){$('wa').href='https://wa.me/'+(n.length===8?'509':'')+n;$('wa').hidden=false}
+ if(shop)try{const g=(await call('/rest/v1/rpc/shop_pages',{p_business:shop.id},false))[0]||{};$('pages').innerHTML=[['Sou nou',g.about],['Livrezon',g.delivery],['Retou',g.returns]].filter(x=>x[1]).map(([t,v])=>`<details><summary>${t}</summary><p>${esc(v)}</p></details>`).join('')}catch{}
  draw();await account();
 }
 document.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
