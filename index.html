@@ -1,191 +1,107 @@
 <!DOCTYPE html>
-<html lang="ht" translate="no"><head><meta charset="UTF-8">
-<meta name="google" content="notranslate">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1769E8">
-<title>BIZMANAGER | Jesyon Biznis</title>
+<html lang="ht" translate="no"><head><meta charset="UTF-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Boutik</title>
 <style>
-:root{--blue:#1769E8;--dark:#102B59;--muted:#718096;--border:#E5EAF2}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Roboto,Arial,sans-serif;background:#F7F9FC;color:#172033}
-[hidden]{display:none!important}
-button,input,select{font:inherit}input,select{width:100%;height:46px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
-button{cursor:pointer}.btn{background:var(--blue);color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700}
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#F8FAFF,#DCEAFF)}
-.auth>div{width:100%;max-width:420px;background:#fff;padding:32px 26px;border-radius:28px;box-shadow:0 20px 60px #1769E82B;text-align:center}
-.logo{width:96px;height:96px;margin:0 auto 18px;display:grid;place-items:center;border-radius:30px;box-shadow:0 10px 30px #1769E82B;color:var(--blue);font-size:52px;font-weight:900}
-form{display:grid;gap:12px}.link{background:none;border:0;color:var(--blue);margin-top:14px;font-size:13px}
-aside{width:230px;background:#fff;border-right:1px solid var(--border);padding:20px 14px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;gap:5px}
-.brand{font-size:23px;font-weight:900;color:var(--blue);padding:8px 8px 25px}.brand span{color:var(--dark)}
-.nav{border:0;background:none;color:#66758A;padding:13px;border-radius:11px;text-align:left;font-weight:600}.nav.on{background:#EAF2FF;color:var(--blue)}
-main{margin-left:230px;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.top h2{margin:0}.top select{max-width:170px}
-.card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 8px 25px #1441820F;overflow-x:auto}
-.card h3{margin:0 0 14px;font-size:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats p{color:var(--muted);font-size:13px;margin:0 0 6px}.stats h2{margin:0;font-size:20px;overflow-wrap:anywhere}
-.chart{display:flex;gap:6px;align-items:flex-end;height:140px}.chart div{flex:1;text-align:center;font-size:11px;color:var(--muted)}.chart i{display:block;background:var(--blue);border-radius:5px 5px 0 0}
-table{width:100%;border-collapse:collapse}td{padding:11px 6px;border-bottom:1px solid var(--border);font-size:13px}
-#message{position:fixed;left:12px;right:12px;bottom:80px;z-index:9;background:var(--dark);color:#fff;padding:14px;border-radius:12px}#message:empty{display:none}
-@media(max-width:650px){aside{width:100%;top:auto;right:0;flex-direction:row;padding:4px;border-top:1px solid var(--border)}.brand{display:none}.nav{flex:1;font-size:10px;padding:10px 0;text-align:center}main{margin:0;padding:16px 12px 90px}.stats{grid-template-columns:1fr 1fr}}
-@media print{aside,.top,.btn{display:none!important}main{margin:0}}
+:root{--g:#0F6B55;--d:#0B332A;--l:#EEF5F3}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff;color:#14201d}
+input,button{font:inherit;min-height:44px;border-radius:22px;border:1px solid #dde5e3;padding:0 14px}button{background:var(--g);color:#fff;border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:3;background:#fff;padding:10px 14px;box-shadow:0 2px 10px #0001}.wrap{max-width:1100px;margin:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{margin:0;font-size:22px;color:var(--g)}.ico{background:var(--l);color:var(--d)}
+.links{display:flex;gap:18px;overflow-x:auto;padding-top:10px;white-space:nowrap}a{color:inherit;text-decoration:none}
+main{max-width:1100px;margin:auto;padding:14px}h2{font-size:24px;margin:26px 0 14px}
+.hero{background:linear-gradient(120deg,var(--l),#dbe9e5);border-radius:18px;padding:26px;display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:center}
+.hero h3{font-size:clamp(26px,6vw,46px);margin:0 0 14px}.hero img{width:100%;max-height:300px;object-fit:contain}.btn{display:inline-block;background:var(--g);color:#fff;padding:13px 22px;border-radius:24px;font-weight:700}
+#cats{display:flex;gap:12px;overflow-x:auto}#cats button{background:none;color:inherit;padding:0;min-width:96px;border-radius:12px;font-size:13px}
+.tile{display:block;width:96px;height:80px;border-radius:12px;background:var(--l);object-fit:cover;margin-bottom:6px}#cats .on{color:var(--g);font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+article{border:1px solid #e8eeec;border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 4px 14px #0000000a}
+article img,.ph{width:100%;aspect-ratio:1;object-fit:contain;background:var(--l);border-radius:10px}article span{color:var(--g);font-weight:700;font-size:18px}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:var(--l);border-radius:14px;padding:16px;margin-top:26px}
+footer{background:var(--d);color:#fff;padding:28px 18px 70px;margin-top:30px;display:grid;gap:8px}
+aside{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:#fff;z-index:5;padding:16px;overflow-y:auto;box-shadow:-8px 0 30px #0003}
+form{display:grid;gap:10px}#msg{position:fixed;bottom:12px;left:12px;right:12px;z-index:9;background:var(--d);color:#fff;padding:14px;border-radius:12px}#msg:empty{display:none}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero img{max-height:190px}}
 </style></head><body>
-<section id="auth" class="auth"><div>
-<div class="logo">B</div><h1>BIZMANAGER</h1><p id="sub">Konekte pou kontinye</p>
-<form id="authForm" method="post" onsubmit="return false">
-<input name="email" type="email" placeholder="Adrès imèl" required>
-<input name="password" type="password" placeholder="Modpas (8 karaktè minimòm)" minlength="8" required>
-<button class="btn" id="authButton">Konekte</button></form>
-<button type="button" class="link" id="switch">Ou poko gen kont? Kreye yon kont</button>
-</div></section>
-
-<div id="app" hidden>
-<aside><div class="brand">BIZ<span>MANAGER</span></div>
-<button class="nav on" data-p="dashboard">▦ Dashboard</button>
-<button class="nav" data-p="products">▣ Stock</button>
-<button class="nav" data-p="sales">↗ Lavant</button>
-<button class="nav" data-p="expenses">↘ Depans</button>
-<button class="nav" data-p="reports">▤ Rapò</button>
-<button class="nav" data-p="settings">⚙ Biznis</button>
-</aside>
-<main>
-<div class="top"><h2 id="title">Dashboard</h2><select id="bizSelect" aria-label="Biznis"></select></div>
-
-<section class="page" id="dashboard"><div class="card stats" id="todayStats"></div>
-<div class="card"><h3>Lavant 7 dènye jou yo</h3><div class="chart" id="chart"></div></div></section>
-
-<section class="page" id="products" hidden><div class="card"><h3>Ajoute yon pwodui</h3><form id="productForm">
-<input name="name" placeholder="Non pwodui" required>
-<input name="price" type="number" min="0" step=".01" placeholder="Pri vant" required>
-<input name="cost" type="number" min="0" step=".01" placeholder="Pri acha" required>
-<input name="stock" type="number" min="0" step="1" placeholder="Kantite nan stock" required>
-<button class="btn">Anrejistre pwodui</button></form></div>
-<div class="card"><table id="productList"></table></div></section>
-
-<section class="page" id="sales" hidden><div class="card"><h3>Nouvo vant</h3><form id="saleForm">
-<select name="product" id="saleProduct" required></select>
-<input name="qty" type="number" min="1" step="1" value="1" required>
-<button class="btn">Konfime vant la</button></form></div>
-<div class="card"><table id="salesList"></table></div></section>
-
-<section class="page" id="expenses" hidden><div class="card"><h3>Nouvo depans</h3><form id="expenseForm">
-<input name="description" placeholder="Deskripsyon" required>
-<input name="amount" type="number" min=".01" step=".01" placeholder="Montan" required>
-<button class="btn">Anrejistre depans</button></form></div>
-<div class="card"><table id="expenseList"></table></div></section>
-
-<section class="page" id="reports" hidden><div class="card"><h3>Rapò chak jou</h3><input type="date" id="reportDate"></div>
-<div class="card stats" id="reportStats"></div><button class="btn" onclick="print()">Enprime rapò</button></section>
-
-<section class="page" id="settings" hidden>
-<div class="card" id="editCard"><h3>Biznis mwen</h3><form id="businessForm">
-<input name="name" placeholder="Non biznis" required><input name="phone" placeholder="Telefòn"><input name="address" placeholder="Adrès">
-<button class="btn">Sove</button></form></div>
-<div class="card"><h3>Kreye yon biznis</h3><form id="newBusinessForm">
-<input name="name" placeholder="Non biznis" required><select name="currency"><option>HTG</option><option>USD</option></select>
-<button class="btn">Kreye biznis</button></form></div>
-<button class="btn" id="logout">Dekonekte</button></section>
-</main></div>
-<div id="message" role="status"></div>
+<header><div class="wrap"><div class="row"><h1 id="shop">Boutik</h1><div><button class="ico" data-open="accPanel" aria-label="Kont mwen">👤</button> <button class="ico" data-open="cartPanel" aria-label="Panye">🛒 <b id="count">0</b></button></div></div>
+<input id="search" placeholder="Chèche yon pwodui" style="width:100%;margin-top:8px">
+<div class="links"><a href="#top">Akèy</a><a href="#boutik">Boutik</a><a href="#kategori">Kategori</a><a href="#kontak">Kontak</a></div></div></header>
+<main id="top">
+<section class="hero"><div><p id="hello">Byenvini</p><h3 id="heroTitle">Dènye nouvote yo</h3><a class="btn" href="#boutik">Gade koleksyon an ›</a></div><img id="heroImg" alt="" hidden></section>
+<h2 id="kategori">Gade pa kategori</h2><nav id="cats"></nav>
+<h2 id="boutik">Pwodui nou yo</h2><div id="grid"></div>
+<div class="perks"><div>🚚 <b>Livrezon</b><br>Bay adrès ou lè w ap kòmande</div><div>💵 <b>Peye lè w resevwa</b><br>Ou pa peye sou entènèt</div><div>📦 <b>Swiv kòmann ou</b><br>Nan kont ou</div></div>
+</main>
+<footer id="kontak"><b>Kontakte nou</b><div id="contact"></div><a id="wa" class="btn" target="_blank" rel="noopener" hidden>Ekri nou sou WhatsApp</a><a href="admin.html">Administrasyon</a></footer>
+<aside id="cartPanel" hidden><div class="row"><h2>Panye</h2><button class="ico" data-close>✕</button></div><div id="cart"></div>
+<form id="order"><input name="name" placeholder="Non ou" required><input name="phone" type="tel" placeholder="Telefòn" required><input name="address" placeholder="Adrès livrezon" required><button>Voye kòmann</button></form></aside>
+<aside id="accPanel" hidden><div class="row"><h2>Kont mwen</h2><button class="ico" data-close>✕</button></div>
+<form id="auth" method="post" onsubmit="return false"><input name="email" type="email" placeholder="Imèl" required><input name="password" type="password" minlength="8" placeholder="Modpas (8 karaktè)" required><button value="in">Konekte</button><button value="up">Kreye kont</button></form>
+<button id="forgot" type="button">Mwen bliye modpas mwen</button><form id="reset" method="post" onsubmit="return false" hidden><input name="password" type="password" minlength="8" placeholder="Nouvo modpas (8 karaktè)" required><button>Chanje modpas</button></form>
+<div id="mine"></div><button id="out">Dekonekte</button></aside>
+<div id="msg" role="status"></div>
 <script>
 const URL_='https://kgyfcnramkvcxrewasqv.supabase.co',KEY='sb_publishable_2skC1MAzxMy5mEhmVrvAQg_ZaSd9pUj';
-const $=id=>document.getElementById(id);
-let ses=null,biz=[],b=null,products=[],sales=[],expenses=[],signup=false,timer;
-const say=t=>{$('message').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('message').textContent='',7000)};
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
+let ses=null,shop,items=[],cat='',cart=new Map();
+try{ses=JSON.parse(localStorage.getItem('bm'))}catch{}
 const keep=s=>{ses=s&&{access_token:s.access_token,refresh_token:s.refresh_token,exp:Date.now()+(s.expires_in-60)*1000};try{ses?localStorage.setItem('bm',JSON.stringify(ses)):localStorage.removeItem('bm')}catch{}};
-async function call(path,body,method){
- const h={apikey:KEY,'Content-Type':'application/json'};
- if(ses&&!path.startsWith('/auth/'))h.Authorization='Bearer '+ses.access_token;
- const r=await fetch(URL_+path,{method:method||(body?'POST':'GET'),headers:h,body:body&&JSON.stringify(body)});
- const t=await r.text(),d=t?JSON.parse(t):null;
- if(!r.ok)throw Error(d?.msg||d?.message||d?.error_description||'Erè '+r.status);
- return d;
-}
-async function api(path,body,method){
- if(Date.now()>ses.exp)keep(await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.refresh_token}));
- return call('/rest/v1/'+path,body,method);
+async function call(path,body,auth=true){
+ if(auth&&ses&&Date.now()>ses.exp){try{keep(await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.refresh_token},false))}catch{keep(null)}}
+ const h={apikey:KEY,'Content-Type':'application/json'};if(auth&&ses)h.Authorization='Bearer '+ses.access_token;
+ const r=await fetch(URL_+path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body)}),t=await r.text(),d=t?JSON.parse(t):null;
+ if(!r.ok)throw Error(d?.msg||d?.message||d?.error_description||'Erè '+r.status);return d;
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const money=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:b?.currency||'HTG'}).format(v/100);
-const day=d=>new Date(d).toLocaleDateString('en-CA');
-const cents=v=>Math.round(Number(v)*100);
-const rows=(a,fn)=>a.map(x=>`<tr>${fn(x).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||'<tr><td>Poko gen anyen.</td></tr>';
-const sum=(a,fn)=>a.reduce((n,x)=>n+fn(x),0);
-function stats(date){
- const s=sales.filter(x=>day(x.created_at)===date),total=sum(s,x=>x.total_minor);
- const cost=sum(s,x=>sum(x.sale_items,i=>i.cost_minor*i.quantity));
- const exp=sum(expenses.filter(x=>day(x.created_at)===date),x=>x.amount_minor);
- return [['Vant',total],['Depans',exp],['Benefis brit',total-cost],['Benefis nèt',total-cost-exp]].map(([l,v])=>`<div><p>${l}</p><h2>${money(v)}</h2></div>`).join('');
+const money=(v,c)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:c}).format(v/100);
+function draw(){
+ const cats=[...new Set(items.map(p=>p.category).filter(Boolean))],q=$('search').value.toLowerCase();
+ $('cats').innerHTML=['',...cats].map(c=>{const i=items.find(p=>(!c||p.category===c)&&p.image_url);return `<button data-cat="${esc(c)}" class="${c===cat?'on':''}">${i?`<img class="tile" src="${esc(i.image_url)}" alt="">`:'<span class="tile"></span>'}${esc(c||'Tout')}</button>`}).join('');
+ const hero=items.find(p=>p.image_url);if(hero){$('heroImg').src=hero.image_url;$('heroImg').hidden=false;$('heroTitle').textContent=hero.name}
+ $('count').textContent=[...cart.values()].reduce((a,b)=>a+b,0);
+ $('grid').innerHTML=items.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q)).map(p=>`<article>${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:'<div class="ph"></div>'}<strong>${esc(p.name)}</strong><span>${money(p.price_minor,p.currency)}</span>${p.available?`<button data-add="${p.id}">Ajoute</button>`:'<small>Fini nan stock</small>'}</article>`).join('')||'<p>Poko gen pwodui.</p>';
+ let total=0,cur;
+ const lines=[...cart].map(([id,n])=>{const p=items.find(x=>x.id===id);total+=p.price_minor*n;cur=p.currency;return `<p>${esc(p.name)} × ${n} <button data-rm="${id}">−</button></p>`});
+ $('cart').innerHTML=lines.length?lines.join('')+`<strong>Total: ${money(total,cur)}</strong>`:'Panye a vid.';
+ $('order').hidden=!lines.length;
 }
-function render(){
- $('todayStats').innerHTML=stats(day(Date.now()));
- $('reportStats').innerHTML=stats($('reportDate').value);
- const week=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return [d,sum(sales.filter(x=>day(x.created_at)===day(d)),x=>x.total_minor)]});
- const max=Math.max(1,...week.map(w=>w[1]));
- $('chart').innerHTML=week.map(([d,v])=>`<div><i style="height:${v/max*110}px"></i>${d.getDate()}</div>`).join('');
- $('productList').innerHTML=rows(products,p=>[esc(p.name),money(p.price_minor),'Stock: '+p.stock,`<button class="nav" data-del="${p.id}">Efase</button>`]);
- $('saleProduct').innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} - ${money(p.price_minor)} (${p.stock})</option>`).join('');
- $('salesList').innerHTML=rows(sales.slice(0,30),s=>[s.sale_items.map(i=>`${esc(i.products?.name)} × ${i.quantity}`).join(', '),money(s.total_minor),new Date(s.created_at).toLocaleString('fr-FR')]);
- $('expenseList').innerHTML=rows(expenses.slice(0,50),e=>[esc(e.description),money(e.amount_minor),day(e.created_at)]);
+async function account(){
+ $('auth').hidden=!!ses;$('forgot').hidden=!!ses;$('out').hidden=!ses;$('mine').innerHTML='';$('hello').textContent=ses?'Byen retounen 👋':'Byenvini';
+ if(!ses||!shop)return;
+ const me=JSON.parse(atob(ses.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;
+ const o=await call(`/rest/v1/orders?business_id=eq.${shop.id}&customer_id=eq.${me}&order=created_at.desc`);
+ $('mine').innerHTML=o.map(x=>`<p>${new Date(x.created_at).toLocaleDateString('fr-FR')}: ${money(x.total_minor,x.currency)} (${esc(x.status)})<br><small>${x.items.map(i=>`${esc(i.name)} × ${i.qty}`).join(', ')}</small></p>`).join('')||'<p>Poko gen kòmann.</p>';
 }
-async function refresh(){
- if(!b)return;
- const q=`business_id=eq.${b.id}`,c=`${q}&currency=eq.${b.currency}&cancelled_at=is.null&order=created_at.desc`;
- [products,sales,expenses]=await Promise.all([
-  api(`products?${q}&archived=eq.false&currency=eq.${b.currency}&order=name`),
-  api(`sales?select=*,sale_items(quantity,cost_minor,products(name))&${c}`),
-  api(`expenses?${c}`)]);
- render();
+const run=async f=>{try{await f()}catch(e){say('Erè: '+e.message)}};
+async function load(){
+ shop=(await call('/rest/v1/rpc/shop_info',{p_business:new URLSearchParams(location.search).get('b')},false))[0];
+ if(shop){$('shop').textContent=shop.name;document.title=shop.name;$('contact').textContent=[shop.phone,shop.address].filter(Boolean).join(' · ');
+  items=await call('/rest/v1/rpc/shop_products',{p_business:shop.id},false)}
+ const n=(shop?.phone||'').replace(/\D/g,'');if(n.length>=8){$('wa').href='https://wa.me/'+(n.length===8?'509':'')+n;$('wa').hidden=false}
+ draw();await account();
 }
-async function pick(id){
- b=biz.find(x=>x.id===id)||biz[0];$('editCard').hidden=!b;
- if(!b){page('settings');say('Kreye premye biznis ou.');return}
- $('bizSelect').value=b.id;
- const f=$('businessForm').elements;f.namedItem('name').value=b.name;f.namedItem('phone').value=b.phone||'';f.namedItem('address').value=b.address||'';
- await refresh();
-}
-async function start(){
- $('auth').hidden=!!ses;$('app').hidden=!ses;
- if(!ses)return;
- biz=await api('businesses?order=created_at');
- $('bizSelect').replaceChildren(...biz.map(x=>new Option(`${x.name} (${x.currency})`,x.id)));
- await pick(b?.id);
-}
-function page(p){
- document.querySelectorAll('.page').forEach(e=>e.hidden=e.id!==p);
- document.querySelectorAll('[data-p]').forEach(e=>{e.classList.toggle('on',e.dataset.p===p);if(e.dataset.p===p)$('title').textContent=e.textContent.slice(2)});
-}
-const run=async fn=>{try{await fn()}catch(e){say('Erè: '+e.message)}};
-function form(id,fn){$(id).onsubmit=e=>{
- e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),btn=f.querySelector('button');
- if(btn.disabled)return;btn.disabled=true;
- run(()=>fn(d,f)).finally(()=>btn.disabled=false);
-}}
-form('authForm',async(d,f)=>{
- const s=signup?await call('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),d)
-  :await call('/auth/v1/token?grant_type=password',d);
- if(!s.access_token){say('Gade imèl ou (ak Spam) pou konfime kont lan.');return}
- keep(s);f.reset();await start();
-});
-const done=async(f,fn)=>{f.reset();say('Anrejistre.');await fn()};
-form('productForm',async(d,f)=>{if(!b)throw Error('Kreye yon biznis anvan.');
- await api('products',{business_id:b.id,name:d.name.trim(),currency:b.currency,price_minor:cents(d.price),cost_minor:cents(d.cost),stock:Number(d.stock)});await done(f,refresh)});
-form('saleForm',async(d,f)=>{await api('rpc/create_sale',{p_product:d.product,p_qty:Number(d.qty)});await done(f,refresh)});
-form('expenseForm',async(d,f)=>{if(!b)throw Error('Kreye yon biznis anvan.');
- await api('expenses',{business_id:b.id,description:d.description.trim(),currency:b.currency,amount_minor:cents(d.amount)});await done(f,refresh)});
-form('businessForm',async d=>{await api('businesses?id=eq.'+b.id,d,'PATCH');say('Sove.');await start()});
-form('newBusinessForm',async(d,f)=>{await api('businesses',{name:d.name.trim(),currency:d.currency});await done(f,start)});
-$('switch').onclick=()=>{signup=!signup;
- $('authButton').textContent=signup?'Kreye kont':'Konekte';
- $('sub').textContent=signup?'Kreye kont BIZMANAGER ou':'Konekte pou kontinye';
- $('switch').textContent=signup?'Ou deja gen kont? Konekte':'Ou poko gen kont? Kreye yon kont'};
-document.addEventListener('click',e=>{
- const t=e.target.closest('[data-p],[data-del]');if(!t)return;
- if(t.dataset.p)page(t.dataset.p);
- else if(confirm('Efase pwodui sa a?'))run(async()=>{await api('products?id=eq.'+t.dataset.del,{archived:true},'PATCH');await refresh()});
-});
-$('bizSelect').onchange=e=>run(()=>pick(e.target.value));
-$('logout').onclick=()=>{keep(null);location.reload()};
-$('reportDate').value=day(Date.now());$('reportDate').onchange=render;
+document.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.open){$('cartPanel').hidden=d.open!=='cartPanel';$('accPanel').hidden=d.open!=='accPanel';return}
+ if('close' in d){$('cartPanel').hidden=$('accPanel').hidden=true;return}
+ if(d.cat!==undefined)cat=d.cat;else if(d.add){const p=items.find(x=>x.id===d.add);if([...cart.keys()].some(id=>items.find(x=>x.id===id).currency!==p.currency)){say('Yon sèl deviz pa kòmann.');return}cart.set(d.add,(cart.get(d.add)||0)+1);say('')}
+ else if(d.rm){const n=cart.get(d.rm)-1;n?cart.set(d.rm,n):cart.delete(d.rm)}else return;draw()};
+$('search').oninput=draw;
+$('auth').onsubmit=e=>{e.preventDefault();const c=Object.fromEntries(new FormData(e.target)),up=e.submitter?.value==='up';run(async()=>{
+ const s=await call(up?'/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'/auth/v1/token?grant_type=password',c,false);
+ if(!s.access_token){say('Gade imèl ou pou konfime kont lan.');return}keep(s);say('');await account()})};
+$('order').onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),btn=f.querySelector('button');
+ if(!ses){say('Konekte oswa kreye yon kont anvan.');$('cartPanel').hidden=true;$('accPanel').hidden=false;return}
+ btn.disabled=true;run(async()=>{await call('/rest/v1/rpc/place_order',{p_business:shop.id,p_items:[...cart].map(([id,qty])=>({id,qty})),p_name:d.name,p_phone:d.phone,p_address:d.address});
+ cart.clear();draw();say('Kòmann ou voye.');await account()}).finally(()=>btn.disabled=false)};
+$('out').onclick=()=>{keep(null);run(account)};
 const h=new URLSearchParams(location.hash.slice(1));
-if(h.get('access_token'))keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:Number(h.get('expires_in'))});
-else{try{ses=JSON.parse(localStorage.getItem('bm'))}catch{}if(h.get('error_description'))say(h.get('error_description'))}
-if(location.hash)history.replaceState(null,'',location.pathname);
-run(start);
+if(h.get('access_token')){keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:Number(h.get('expires_in'))});history.replaceState(null,'',location.pathname+location.search)}
+$('forgot').onclick=()=>{const email=$('auth').elements.namedItem('email').value.trim();
+ if(!email){say('Ekri imèl ou anvan.');return}
+ run(async()=>{await call('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email},false);say('Si kont lan egziste, w ap resevwa yon imèl.')})};
+if(h.get('type')==='recovery'&&ses){$('accPanel').hidden=false;$('reset').hidden=false}
+$('reset').onsubmit=e=>{e.preventDefault();const f=e.target;run(async()=>{
+ const r=await fetch(URL_+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+ses.access_token,'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+ if(!r.ok){const d=await r.json();throw Error(d.msg||d.message||'Modpas la pa chanje')}
+ f.reset();f.hidden=true;say('Modpas la chanje.')})};
+run(load);
 </script></body></html>
