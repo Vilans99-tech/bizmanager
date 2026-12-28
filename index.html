@@ -12,7 +12,7 @@ button{background:#1769E8;color:#fff;border:0}.alt{background:#EAF2FF;color:#0D4
 [hidden]{display:none!important}
 #msg{position:fixed;left:12px;right:12px;bottom:12px;background:#172033;color:#fff;padding:14px;border-radius:10px;margin:0}#msg:empty{display:none}
 </style></head><body><main>
-<h1>BizManager</h1><small>Vèsyon 2</small><p id="msg" role="status"></p>
+<h1>BizManager</h1><p id="msg" role="status"></p>
 <form id="auth" method="post" onsubmit="return false" hidden>
 <input name="email" type="email" placeholder="Imèl" required>
 <input name="password" type="password" placeholder="Modpas (8 karaktè pou pi piti)" minlength="8" required>
@@ -26,43 +26,65 @@ button{background:#1769E8;color:#fff;border:0}.alt{background:#EAF2FF;color:#0D4
 <button class="alt" id="out">Dekonekte</button>
 </div></main>
 <script>onerror=m=>{document.getElementById("msg").textContent="Erè: "+m}</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
-const db=supabase.createClient('https://kgyfcnramkvcxrewasqv.supabase.co','sb_publishable_2skC1MAzxMy5mEhmVrvAQg_ZaSd9pUj');
-let biz=[];
-async function show(session){
- $('auth').hidden=!!session;$('app').style.display=session?'grid':'none';$('app').hidden=!session;
- if(session)await loadBiz();
+const URL_='https://kgyfcnramkvcxrewasqv.supabase.co',KEY='sb_publishable_2skC1MAzxMy5mEhmVrvAQg_ZaSd9pUj';
+let ses=null,biz=[];
+const keep=s=>{ses=s&&{access_token:s.access_token,refresh_token:s.refresh_token,exp:Date.now()+(s.expires_in-60)*1000};try{ses?localStorage.setItem('bm',JSON.stringify(ses)):localStorage.removeItem('bm')}catch{}};
+async function call(path,body,extra={}){
+ const h={apikey:KEY,'Content-Type':'application/json',...extra};
+ if(ses&&!path.startsWith('/auth/'))h.Authorization='Bearer '+ses.access_token;
+ const r=await fetch(URL_+path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body)});
+ const text=await r.text(),data=text?JSON.parse(text):null;
+ if(!r.ok)throw new Error(data?.msg||data?.message||data?.error_description||'Erè '+r.status);
+ return data;
+}
+async function api(path,body){
+ if(Date.now()>ses.exp){
+  try{keep(await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.refresh_token}))}
+  catch(e){if(navigator.onLine){keep(null);show()}throw e}
+ }
+ return call(path,body,body?{Prefer:'return=minimal'}:{});
+}
+async function show(){
+ $('auth').hidden=!!ses;$('app').hidden=!ses;$('app').style.display=ses?'grid':'none';
+ if(ses)await loadBiz();
 }
 async function loadBiz(){
- const{data,error}=await db.from('businesses').select().order('created_at');
- if(error)return say(error.message);
- biz=data;$('list').replaceChildren(...data.map(b=>new Option(`${b.name} (${b.currency})`,b.id)));
- $('prod').hidden=!data.length;await loadProducts();
+ biz=await api('/rest/v1/businesses?select=*&order=created_at');
+ $('list').replaceChildren(...biz.map(b=>new Option(`${b.name} (${b.currency})`,b.id)));
+ $('prod').hidden=!biz.length;await loadProducts();
 }
 async function loadProducts(){
  const b=biz.find(x=>x.id===$('list').value);
  if(!b){$('items').textContent='Kreye premye biznis ou.';return}
- const{data,error}=await db.from('products').select().eq('business_id',b.id).order('name');
- if(error)return say(error.message);
+ const data=await api('/rest/v1/products?select=*&order=name&business_id=eq.'+b.id);
  $('items').replaceChildren(...data.map(p=>Object.assign(document.createElement('div'),{textContent:`${p.name}: ${(p.price_minor/100).toFixed(2)} ${p.currency}`})));
  if(!data.length)$('items').textContent='Poko gen pwodui.';
 }
-function submit(id,fn){$(id).onsubmit=async e=>{
- e.preventDefault();say('Tann...');const form=e.target;
- const{error}=await fn(Object.fromEntries(new FormData(form)),e.submitter);
- if(error)say(error.message);else if(id!=='auth'){say('Anrejistre.');form.reset();id==='biz'?await loadBiz():await loadProducts()}
+const run=async fn=>{try{await fn()}catch(e){say('Erè: '+e.message)}};
+function submit(id,fn){$(id).onsubmit=e=>{
+ e.preventDefault();say('Tann...');const form=e.target,d=Object.fromEntries(new FormData(form)),btn=e.submitter;
+ run(()=>fn(d,form,btn));
 }}
-submit('auth',async(d,btn)=>{
+submit('auth',async(d,form,btn)=>{
  const cred={email:d.email,password:d.password};
- if(btn.value==='in'){const r=await db.auth.signInWithPassword(cred);if(!r.error)say('');return r}
- const r=await db.auth.signUp({...cred,options:{emailRedirectTo:location.href.split('#')[0]}});
- if(!r.error)say('Gade imèl ou pou konfime kont lan.');return r;
+ const s=btn?.value==='up'
+  ?await call('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),cred)
+  :await call('/auth/v1/token?grant_type=password',cred);
+ if(!s.access_token){say('Gade imèl ou (ak Spam) pou konfime kont lan, epi konekte.');return}
+ keep(s);say('');form.reset();await show();
 });
-submit('biz',d=>db.from('businesses').insert({name:d.name.trim(),currency:d.currency}));
-submit('prod',d=>{const b=biz.find(x=>x.id===$('list').value);return db.from('products').insert({business_id:b.id,name:d.name.trim(),currency:b.currency,price_minor:Math.round(d.price*100)})});
-$('list').onchange=loadProducts;
-$('out').onclick=()=>db.auth.signOut();
-db.auth.onAuthStateChange((_,s)=>setTimeout(()=>show(s)));
+submit('biz',async(d,form)=>{await api('/rest/v1/businesses',{name:d.name.trim(),currency:d.currency});form.reset();say('Anrejistre.');await loadBiz()});
+submit('prod',async(d,form)=>{const b=biz.find(x=>x.id===$('list').value);
+ await api('/rest/v1/products',{business_id:b.id,name:d.name.trim(),currency:b.currency,price_minor:Math.round(d.price*100)});
+ form.reset();say('Anrejistre.');await loadProducts()});
+$('list').onchange=()=>run(loadProducts);
+$('out').onclick=()=>{keep(null);say('');show()};
+const h=new URLSearchParams(location.hash.slice(1));
+if(h.get('access_token')){keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:Number(h.get('expires_in'))});say('Kont lan konfime.')}
+else{try{ses=JSON.parse(localStorage.getItem('bm'))}catch{}
+ if(h.get('error_description'))say('Erè: '+h.get('error_description'))}
+if(location.hash)history.replaceState(null,'',location.pathname);
+run(show);
 </script></body></html>
