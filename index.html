@@ -21,6 +21,20 @@ footer{background:var(--d);color:#fff;padding:28px 18px 70px;margin-top:30px;dis
 aside{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:#fff;z-index:5;padding:16px;overflow-y:auto;box-shadow:-8px 0 30px #0003}
 form{display:grid;gap:10px}#msg{position:fixed;bottom:12px;left:12px;right:12px;z-index:9;background:var(--d);color:#fff;padding:14px;border-radius:12px}#msg:empty{display:none}
 @media(max-width:600px){.hero{grid-template-columns:1fr}.hero img{max-height:190px}}
+@media(max-width:600px){
+header{padding:6px 10px}h1{font-size:18px}input,button{min-height:36px;font-size:14px}header .ico{padding:0 10px}
+#search{margin-top:6px!important}.links{padding-top:6px;font-size:13px}
+main{padding:10px}h2{font-size:17px;margin:14px 0 8px}
+.hero{padding:14px}.hero h3{font-size:20px;margin-bottom:8px}.hero img{max-height:120px}.btn{padding:8px 14px;font-size:13px}
+#cats{gap:8px}#cats button{min-width:64px;font-size:11px}.tile{width:64px;height:54px;margin:0 auto 4px}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+article{padding:7px;gap:4px;font-size:13px;align-content:start}article img,.ph{aspect-ratio:4/3}article span{font-size:14px}article button{min-height:32px;font-size:13px}
+}
+.line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e8eeec}
+.total{display:flex;justify-content:space-between;padding:14px 0;font-size:18px;font-weight:700}
+#order h3{margin:8px 0 0;font-size:16px}#order label{display:grid;gap:5px;font-size:13px;font-weight:700}
+#order input,textarea{width:100%;font:inherit;font-weight:400;border:1px solid #cfdad7;border-radius:10px;padding:10px 12px}
+#order small{text-align:center;color:#62706c}
 </style></head><body>
 <header><div class="wrap"><div class="row"><h1 id="shop">Boutik</h1><div><button class="ico" data-open="accPanel" aria-label="Kont mwen">👤</button> <button class="ico" data-open="cartPanel" aria-label="Panye">🛒 <b id="count">0</b></button></div></div>
 <input id="search" placeholder="Chèche yon pwodui" style="width:100%;margin-top:8px">
@@ -33,7 +47,11 @@ form{display:grid;gap:10px}#msg{position:fixed;bottom:12px;left:12px;right:12px;
 </main>
 <footer id="kontak"><div id="pages"></div><details><summary>Konfidansyalite</summary><p>Nou kenbe imèl ou, non, telefòn, adrès ak kòmann ou pou trete acha ou. Done yo estoke sou Supabase. Kontakte nou pou mande korije oswa efase yo.</p></details><b>Kontakte nou</b><div id="contact"></div><a id="wa" class="btn" target="_blank" rel="noopener" hidden>Ekri nou sou WhatsApp</a><a href="admin.html">Administrasyon</a></footer>
 <aside id="cartPanel" hidden><div class="row"><h2>Panye</h2><button class="ico" data-close>✕</button></div><div id="cart"></div>
-<form id="order"><input name="name" placeholder="Non ou" required><input name="phone" type="tel" placeholder="Telefòn" required><input name="address" placeholder="Adrès livrezon" required><button>Voye kòmann</button></form></aside>
+<form id="order"><h3>Enfòmasyon livrezon</h3>
+<label>Non konplè<input name="name" autocomplete="name" required></label>
+<label>Telefòn<input name="phone" type="tel" autocomplete="tel" required></label>
+<label>Adrès livrezon<textarea name="address" rows="3" autocomplete="street-address" placeholder="Ri, nimewo, katye, vil" required></textarea></label>
+<button>Konfime kòmann lan</button><small>Ou peye lè w resevwa kòmann nan.</small></form></aside>
 <aside id="accPanel" hidden><div class="row"><h2>Kont mwen</h2><button class="ico" data-close>✕</button></div>
 <form id="auth" method="post" onsubmit="return false"><input name="email" type="email" placeholder="Imèl" required><input name="password" type="password" minlength="8" placeholder="Modpas (8 karaktè)" required><button value="in">Konekte</button><button value="up">Kreye kont</button></form>
 <button id="forgot" type="button">Mwen bliye modpas mwen</button><form id="reset" method="post" onsubmit="return false" hidden><input name="password" type="password" minlength="8" placeholder="Nouvo modpas (8 karaktè)" required><button>Chanje modpas</button></form>
@@ -60,8 +78,8 @@ function draw(){
  $('count').textContent=[...cart.values()].reduce((a,b)=>a+b,0);
  $('grid').innerHTML=items.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q)).map(p=>`<article>${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:'<div class="ph"></div>'}<strong>${esc(p.name)}</strong><span>${money(p.price_minor,p.currency)}</span>${p.available?`<button data-add="${p.id}">Ajoute</button>`:'<small>Fini nan stock</small>'}</article>`).join('')||'<p>Poko gen pwodui.</p>';
  let total=0,cur;
- const lines=[...cart].map(([id,n])=>{const p=items.find(x=>x.id===id);total+=p.price_minor*n;cur=p.currency;return `<p>${esc(p.name)} × ${n} <button data-rm="${id}">−</button></p>`});
- $('cart').innerHTML=lines.length?lines.join('')+`<strong>Total: ${money(total,cur)}</strong>`:'Panye a vid.';
+ const lines=[...cart].map(([id,n])=>{const p=items.find(x=>x.id===id);total+=p.price_minor*n;cur=p.currency;return `<div class="line"><div><b>${esc(p.name)}</b><br><small>${n} × ${money(p.price_minor,p.currency)}</small></div><span>${money(p.price_minor*n,p.currency)}</span><button class="ico" data-rm="${id}" aria-label="Retire youn">−</button></div>`});
+ $('cart').innerHTML=lines.length?lines.join('')+`<div class="total"><span>Total</span><span>${money(total,cur)}</span></div>`:'Panye a vid.';
  $('order').hidden=!lines.length;
 }
 async function account(){
